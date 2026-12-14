@@ -1,0 +1,3657 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>AI 魔法動物畫室 — K3 塗鴉變活大電視共享</title>
+  <style>
+    :root {
+      --bg-cream: #fff9ef;
+      --bg-warm: #ffefd6;
+      --card-bg: #ffffff;
+      --ink-main: #2d2640;
+      --ink-soft: #665d80;
+      --accent-sun: #ff9f1c;
+      --accent-pink: #ff5c8a;
+      --accent-sky: #2ec4b6;
+      --accent-purple: #7b61ff;
+      --accent-green: #22c55e;
+      --accent-red: #ef4444;
+      --shadow-soft: 0 10px 30px rgba(45, 38, 64, 0.12);
+      --shadow-pop: 0 6px 0 rgba(45, 38, 64, 0.14);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-pill: 999px;
+      --font-sans: "PingFang HK", "Noto Sans TC", "Hiragino Sans CNS", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-sans);
+      background: var(--bg-cream);
+      color: var(--ink-main);
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    button, select, input, textarea {
+      font-family: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      outline: none;
+      touch-action: manipulation;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s ease, opacity 0.14s ease;
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--accent-purple);
+      outline-offset: 2px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ================= HOME VIEW ================= */
+    #view-home {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at 18% 18%, #fff3c4 0%, transparent 45%),
+                  radial-gradient(circle at 85% 22%, #ffd6e7 0%, transparent 42%),
+                  radial-gradient(circle at 50% 90%, #d4f8f2 0%, transparent 50%),
+                  var(--bg-cream);
+      overflow-y: auto;
+      z-index: 10;
+    }
+
+    .home-shell {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      text-align: center;
+    }
+
+    .home-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      background: #ffffff;
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-soft);
+      font-size: clamp(13px, 2vw, 16px);
+      font-weight: 700;
+      color: var(--accent-purple);
+    }
+
+    .home-title {
+      margin: 0;
+      font-size: clamp(30px, 5.5vw, 54px);
+      font-weight: 900;
+      line-height: 1.15;
+      color: var(--ink-main);
+      letter-spacing: 0.02em;
+    }
+
+    .home-subtitle {
+      margin: -8px 0 0;
+      font-size: clamp(15px, 2.3vw, 20px);
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+
+    .home-cards {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 640px) {
+      .home-cards {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .entry-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: clamp(24px, 4vw, 38px) 22px;
+      border-radius: 30px;
+      color: #ffffff;
+      box-shadow: 0 14px 32px rgba(45, 38, 64, 0.16);
+      text-align: center;
+    }
+
+    .entry-card.kid {
+      background: linear-gradient(145deg, #ff8c42 0%, #ff5c8a 100%);
+      border: 4px solid #ffe4ec;
+    }
+
+    .entry-card.tv {
+      background: linear-gradient(145deg, #2ec4b6 0%, #5b6cff 100%);
+      border: 4px solid #dffaf7;
+    }
+
+    .entry-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .entry-emoji {
+      font-size: clamp(52px, 8vw, 76px);
+      line-height: 1;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.16));
+    }
+
+    .entry-label {
+      font-size: clamp(22px, 3.2vw, 30px);
+      font-weight: 900;
+    }
+
+    .entry-desc {
+      font-size: clamp(13px, 1.8vw, 16px);
+      opacity: 0.94;
+      font-weight: 600;
+    }
+
+    .home-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      background: #ffffff;
+      color: var(--ink-main);
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(45, 38, 64, 0.08);
+    }
+
+    .status-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #94a3b8;
+      flex-shrink: 0;
+    }
+    .status-dot.cloud { background: var(--accent-green); box-shadow: 0 0 8px rgba(34, 197, 94, 0.65); }
+    .status-dot.local { background: #3b82f6; box-shadow: 0 0 8px rgba(59, 130, 246, 0.55); }
+    .status-dot.offline { background: var(--accent-sun); }
+
+    /* ================= DRAW VIEW (iPad K3) ================= */
+    #view-draw {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #fff5e1 0%, #fffdf8 100%);
+      padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+      gap: 8px;
+      z-index: 20;
+    }
+
+    .draw-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: nowrap;
+      min-height: 50px;
+    }
+
+    .draw-topbar-left, .draw-topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .icon-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      background: #ffffff;
+      color: var(--ink-main);
+      font-weight: 800;
+      font-size: 15px;
+      box-shadow: 0 4px 10px rgba(45, 38, 64, 0.08);
+      white-space: nowrap;
+    }
+
+    .kid-id-btn {
+      background: linear-gradient(135deg, #ffe29f 0%, #ffc857 100%);
+      color: #4a2e00;
+      border: 2px solid #ffffff;
+    }
+
+    .draw-workspace {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      gap: 10px;
+    }
+
+    /* Left template & motion rail */
+    .side-rail {
+      width: 92px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    .rail-section-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--ink-soft);
+      text-align: center;
+      margin-top: 2px;
+    }
+
+    .stamp-btn {
+      width: 100%;
+      min-height: 54px;
+      border-radius: 18px;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 24px;
+      box-shadow: 0 4px 10px rgba(45, 38, 64, 0.08);
+      border: 3px solid transparent;
+      padding: 4px;
+    }
+
+    .stamp-btn span {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--ink-main);
+    }
+
+    .stamp-btn.active {
+      border-color: var(--accent-purple);
+      background: #f2eeff;
+      transform: scale(1.03);
+    }
+
+    /* Main Canvas Stage */
+    .canvas-stage {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      position: relative;
+      background: #ffffff;
+      border-radius: 26px;
+      box-shadow: 0 10px 28px rgba(45, 38, 64, 0.11);
+      border: 4px solid #ffe4b5;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #guide-canvas, #draw-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    #guide-canvas {
+      pointer-events: none;
+      opacity: 0.32;
+    }
+
+    #draw-canvas {
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .canvas-hint {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(45, 38, 64, 0.72);
+      color: #ffffff;
+      padding: 6px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 14px;
+      font-weight: 700;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      white-space: nowrap;
+    }
+
+    /* AI Scan beam overlay inside canvas */
+    .scan-beam {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 16px;
+      background: linear-gradient(90deg, #ff5c8a, #ffbe0b, #2ec4b6, #7b61ff, #ff5c8a);
+      box-shadow: 0 0 28px 10px rgba(123, 97, 255, 0.55);
+      top: -24px;
+      pointer-events: none;
+      z-index: 30;
+      opacity: 0;
+    }
+
+    .scan-beam.scanning {
+      opacity: 1;
+      animation: aiScanSweep 1.15s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+    }
+
+    @keyframes aiScanSweep {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(420px); }
+      100% { transform: translateY(0); }
+    }
+
+    /* Bottom Tool Dock */
+    .draw-dock {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #ffffff;
+      padding: 8px 12px;
+      border-radius: 24px;
+      box-shadow: 0 8px 24px rgba(45, 38, 64, 0.1);
+      flex-wrap: wrap;
+    }
+
+    .color-palette {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .color-dot {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 4px solid #ffffff;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
+      position: relative;
+    }
+
+    .color-dot.active {
+      transform: scale(1.16);
+      box-shadow: 0 0 0 3px var(--ink-main), 0 6px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tool-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: #f5f3ff;
+      color: var(--ink-main);
+      font-size: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 3px solid transparent;
+    }
+
+    .tool-btn.active {
+      border-color: var(--accent-purple);
+      background: #e9e3ff;
+    }
+
+    .tool-btn.danger {
+      background: #fee2e2;
+    }
+
+    .magic-btn {
+      height: 56px;
+      padding: 0 24px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, #ff5c8a 0%, #ff9f1c 50%, #7b61ff 100%);
+      color: #ffffff;
+      font-size: clamp(17px, 2.2vw, 21px);
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 20px rgba(255, 92, 138, 0.4);
+      white-space: nowrap;
+      animation: gentlePulse 2.2s infinite ease-in-out;
+    }
+
+    @keyframes gentlePulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    .magic-btn:disabled {
+      opacity: 0.6;
+      animation: none;
+    }
+
+    @media (max-width: 780px) {
+      .draw-workspace {
+        flex-direction: column-reverse;
+      }
+      .side-rail {
+        width: 100%;
+        flex-direction: row;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding-bottom: 4px;
+      }
+      .rail-section-label {
+        display: none;
+      }
+      .stamp-btn {
+        min-width: 68px;
+        width: 68px;
+        min-height: 52px;
+      }
+      .color-dot {
+        width: 36px;
+        height: 36px;
+      }
+      .magic-btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    /* ================= MAGIC ALIVE PREVIEW OVERLAY (iPad) ================= */
+    #overlay-magic {
+      position: fixed;
+      inset: 0;
+      background: rgba(31, 24, 54, 0.78);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 600;
+    }
+
+    .magic-card {
+      width: 100%;
+      max-width: 560px;
+      background: linear-gradient(180deg, #fffdf6 0%, #fff4db 100%);
+      border-radius: 32px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+      border: 5px solid #ffd166;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .magic-title {
+      margin: 0;
+      font-size: clamp(22px, 3.5vw, 30px);
+      font-weight: 900;
+      color: var(--accent-pink);
+    }
+
+    .magic-stage-box {
+      position: relative;
+      width: 100%;
+      height: 250px;
+      border-radius: 24px;
+      background: radial-gradient(circle at 50% 60%, #e0fbfc 0%, #caf0f8 60%, #90e0ef 100%);
+      border: 3px solid #ffffff;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .magic-creature-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      will-change: transform;
+    }
+
+    .magic-creature-img {
+      max-width: 210px;
+      max-height: 190px;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 14px rgba(45, 38, 64, 0.2));
+      pointer-events: none;
+    }
+
+    .magic-eyes {
+      position: absolute;
+      top: 26%;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 12px;
+      pointer-events: none;
+    }
+
+    .googly-eye {
+      width: 22px;
+      height: 22px;
+      background: #ffffff;
+      border-radius: 50%;
+      border: 2.5px solid #2d2640;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: eyeBlink 3.6s infinite;
+    }
+
+    .googly-pupil {
+      width: 10px;
+      height: 10px;
+      background: #2d2640;
+      border-radius: 50%;
+      position: relative;
+    }
+
+    .googly-pupil::after {
+      content: "";
+      position: absolute;
+      width: 3.5px;
+      height: 3.5px;
+      background: #ffffff;
+      border-radius: 50%;
+      top: 1.5px;
+      left: 1.5px;
+    }
+
+    @keyframes eyeBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.1); }
+    }
+
+    .motion-hop { animation: animHop 0.9s infinite cubic-bezier(0.35, 0, 0.25, 1); }
+    .motion-swim { animation: animSwim 2.2s infinite ease-in-out; }
+    .motion-fly { animation: animFly 1.6s infinite ease-in-out; }
+    .motion-dance { animation: animDance 1.1s infinite ease-in-out; }
+
+    @keyframes animHop {
+      0%, 100% { transform: translateY(12px) scaleX(1.08) scaleY(0.92); }
+      45% { transform: translateY(-28px) scaleX(0.94) scaleY(1.08) rotate(-4deg); }
+      70% { transform: translateY(-10px) scaleX(1.02) scaleY(0.98) rotate(3deg); }
+    }
+
+    @keyframes animSwim {
+      0%, 100% { transform: translateX(-18px) translateY(4px) rotate(-5deg); }
+      50% { transform: translateX(18px) translateY(-8px) rotate(5deg); }
+    }
+
+    @keyframes animFly {
+      0%, 100% { transform: translateY(10px) rotate(-6deg) scale(1); }
+      50% { transform: translateY(-24px) rotate(6deg) scale(1.06); }
+    }
+
+    @keyframes animDance {
+      0%, 100% { transform: rotate(-10deg) scale(1); }
+      25% { transform: translateY(-12px) rotate(0deg) scale(1.08); }
+      50% { transform: rotate(10deg) scale(1); }
+      75% { transform: translateY(-12px) rotate(0deg) scale(1.08); }
+    }
+
+    .magic-options {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .magic-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      height: 52px;
+      border-radius: var(--radius-pill);
+      background: #ede9fe;
+      color: var(--ink-main);
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .btn-primary {
+      height: 52px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, #2ec4b6 0%, #3b82f6 100%);
+      color: #ffffff;
+      font-size: 17px;
+      font-weight: 900;
+      box-shadow: 0 8px 18px rgba(46, 196, 182, 0.35);
+    }
+
+    /* ================= CAMERA AR PHOTO BOOTH (iPad) ================= */
+    #overlay-camera {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 16, 38, 0.86);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      z-index: 650;
+    }
+
+    .camera-card {
+      width: 100%;
+      max-width: 720px;
+      max-height: 94vh;
+      background: #ffffff;
+      border-radius: 28px;
+      padding: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.4);
+      border: 4px solid #ffd166;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .camera-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .camera-header h2 {
+      margin: 0;
+      font-size: clamp(18px, 2.8vw, 24px);
+      font-weight: 900;
+      color: var(--ink-main);
+    }
+
+    .camera-viewport {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 58vh;
+      border-radius: 22px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #bae6fd 0%, #fbcfe8 55%, #fef08a 100%);
+      border: 3px solid #ffe4b5;
+      touch-action: none;
+    }
+
+    #cam-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #0f172a;
+    }
+
+    #cam-video.mirrored {
+      transform: scaleX(-1);
+    }
+
+    .cam-fallback-banner {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(45, 38, 64, 0.8);
+      color: #ffffff;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      max-width: 90%;
+      z-index: 15;
+    }
+
+    #cam-animal-drag {
+      position: absolute;
+      top: 56%;
+      left: 72%;
+      transform: translate(-50%, -50%) scale(1);
+      cursor: grab;
+      touch-action: none;
+      z-index: 20;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    #cam-animal-drag:active {
+      cursor: grabbing;
+    }
+
+    #cam-animal-img {
+      width: clamp(120px, 24vw, 200px);
+      height: clamp(120px, 24vw, 200px);
+      object-fit: contain;
+      filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.28));
+      pointer-events: none;
+    }
+
+    .cam-flash {
+      position: absolute;
+      inset: 0;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 40;
+      transition: opacity 0.22s ease-out;
+    }
+
+    .cam-flash.flashing {
+      opacity: 0.95;
+      transition: none;
+    }
+
+    #cam-result-wrap {
+      position: absolute;
+      inset: 0;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 35;
+    }
+
+    #cam-result-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      user-select: auto;
+      -webkit-user-select: auto;
+      -webkit-touch-callout: default;
+    }
+
+    .camera-hint {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin: -4px 0;
+    }
+
+    .camera-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .shutter-btn {
+      height: 54px;
+      padding: 0 28px;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(135deg, #ff5c8a 0%, #ff9f1c 100%);
+      color: #ffffff;
+      font-size: 19px;
+      font-weight: 900;
+      box-shadow: 0 8px 20px rgba(255, 92, 138, 0.38);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ================= TV VIEW (16:9 BIG SCREEN) ================= */
+    #view-tv {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      z-index: 30;
+    }
+
+    .tv-scene {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      transition: background 0.6s ease;
+      overflow: hidden;
+    }
+
+    .tv-scene.meadow {
+      background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 52%, #86efac 52%, #4ade80 100%);
+    }
+
+    .tv-scene.ocean {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 45%, #0369a1 100%);
+    }
+
+    .tv-scene.sky {
+      background: linear-gradient(180deg, #a78bfa 0%, #f472b6 48%, #fde68a 100%);
+    }
+
+    /* Decorative SVG scenery */
+    .tv-scenery-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    /* Animals World Layer */
+    #tv-world {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      overflow: hidden;
+    }
+
+    .tv-empty-state {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(8px);
+      padding: clamp(20px, 3vw, 34px) clamp(26px, 4vw, 48px);
+      border-radius: 32px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14);
+      max-width: 90vw;
+    }
+
+    .tv-empty-state h2 {
+      margin: 0 0 8px;
+      font-size: clamp(22px, 3vw, 36px);
+      font-weight: 900;
+      color: var(--ink-main);
+    }
+
+    .tv-empty-state p {
+      margin: 0;
+      font-size: clamp(14px, 1.8vw, 20px);
+      color: var(--ink-soft);
+      font-weight: 700;
+    }
+
+    .tv-animal-actor {
+      position: absolute;
+      top: 0;
+      left: 0;
+      will-change: transform;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: filter 0.2s ease;
+    }
+
+    .tv-animal-actor:hover {
+      filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.95));
+      z-index: 40;
+    }
+
+    .tv-animal-body {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tv-animal-body img {
+      width: clamp(110px, 13vw, 185px);
+      height: clamp(110px, 13vw, 185px);
+      object-fit: contain;
+      filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.22));
+      pointer-events: none;
+    }
+
+    .tv-animal-tag {
+      margin-top: -6px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink-main);
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      font-size: clamp(12px, 1.3vw, 16px);
+      font-weight: 900;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
+      white-space: nowrap;
+    }
+
+    /* TV Top HUD */
+    .tv-hud {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .tv-hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+
+    .tv-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 42px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(8px);
+      color: var(--ink-main);
+      font-size: clamp(13px, 1.3vw, 16px);
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+      white-space: nowrap;
+    }
+
+    .tv-pill.timer-running {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .tv-pill.timer-warning {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .tv-icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink-main);
+      font-size: 19px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+    }
+
+    .tv-icon-btn.active {
+      background: var(--accent-purple);
+      color: #ffffff;
+    }
+
+    /* Spotlight Overlay (TV) */
+    #tv-spotlight {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background: radial-gradient(circle at 50% 48%, rgba(255, 248, 220, 0.95) 0%, rgba(45, 38, 64, 0.85) 70%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 24px;
+    }
+
+    .spotlight-badge {
+      background: linear-gradient(135deg, #ff5c8a, #ff9f1c);
+      color: #ffffff;
+      padding: 8px 24px;
+      border-radius: var(--radius-pill);
+      font-size: clamp(18px, 2.5vw, 28px);
+      font-weight: 900;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    .spotlight-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .spotlight-stage img {
+      width: clamp(220px, 34vw, 400px);
+      height: clamp(220px, 34vw, 400px);
+      object-fit: contain;
+      filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.25));
+    }
+
+    /* Burst hearts/stars particle */
+    .pop-particle {
+      position: fixed;
+      pointer-events: none;
+      font-size: 28px;
+      z-index: 960;
+      animation: particleFloat 1.1s ease-out forwards;
+    }
+
+    @keyframes particleFloat {
+      0% { transform: translate(-50%, -50%) scale(0.5); opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.35); opacity: 0; }
+    }
+
+    /* ================= MODALS & DRAWERS ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(31, 24, 54, 0.6);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+    }
+
+    .field-group label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink-soft);
+    }
+
+    .field-input, .field-textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 2px solid #e2e8f0;
+      font-size: 14px;
+      color: var(--ink-main);
+      background: #f8fafc;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .field-textarea {
+      min-height: 110px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      resize: vertical;
+    }
+
+    .kid-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .kid-chip {
+      padding: 12px 6px;
+      border-radius: 16px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .kid-chip.active {
+      border-color: var(--accent-pink);
+      background: #fff0f5;
+    }
+
+    .admin-btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .admin-action-btn {
+      padding: 12px 14px;
+      border-radius: 16px;
+      font-size: 14px;
+      font-weight: 800;
+      background: #f1f5f9;
+      color: var(--ink-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .admin-action-btn.primary {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .admin-action-btn.danger {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .rules-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* Toast */
+    #toast-bar {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: rgba(45, 38, 64, 0.94);
+      color: #ffffff;
+      padding: 12px 22px;
+      border-radius: var(--radius-pill);
+      font-size: 15px;
+      font-weight: 800;
+      z-index: 1200;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    #toast-bar.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- ================= 1. HOME VIEW ================= -->
+  <section id="view-home" aria-label="主頁入口">
+    <div class="home-shell">
+      <div class="home-badge">
+        <span>✨ 幼稚園 K3 互動體驗</span>
+        <span>•</span>
+        <span>10:15 – 10:45</span>
+      </div>
+      <h1 class="home-title">AI 魔法動物畫室</h1>
+      <p class="home-subtitle">用 iPad 畫出你的小動物，按一下魔法掣，即時變活送上大電視！</p>
+
+      <div class="home-cards">
+        <button id="btn-enter-draw" class="entry-card kid" type="button">
+          <span class="entry-emoji" aria-hidden="true">🖍️</span>
+          <span class="entry-label">小朋友畫板</span>
+          <span class="entry-desc">iPad 塗鴉 • 魔法變活 • 一鍵分享</span>
+        </button>
+
+        <button id="btn-enter-tv" class="entry-card tv" type="button">
+          <span class="entry-emoji" aria-hidden="true">📺</span>
+          <span class="entry-label">大電視魔法舞台</span>
+          <span class="entry-desc">16:9 即時共享 • 動物一齊跳同游</span>
+        </button>
+      </div>
+
+      <div class="home-footer">
+        <span class="pill-btn" id="home-status-pill">
+          <span class="status-dot local" id="home-status-dot"></span>
+          <span id="home-status-text">本機即時同步（房間：K3A）</span>
+        </span>
+        <button id="btn-open-settings-home" class="pill-btn" type="button">⚙️ 老師連線設定</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 2. KID DRAW VIEW ================= -->
+  <section id="view-draw" class="hidden" aria-label="小朋友 iPad 畫板">
+    <header class="draw-topbar">
+      <div class="draw-topbar-left">
+        <button id="btn-draw-home" class="icon-pill" type="button" aria-label="返回主頁">🏠 主頁</button>
+        <button id="btn-pick-kid" class="icon-pill kid-id-btn" type="button" aria-label="選擇小朋友號碼">
+          <span id="kid-badge-display">🍎 1號</span>
+        </button>
+      </div>
+      <div class="draw-topbar-right">
+        <span class="icon-pill" id="draw-sync-pill" title="同步狀態">
+          <span class="status-dot local" id="draw-status-dot"></span>
+          <span id="draw-room-badge">K3A</span>
+        </span>
+        <button id="btn-draw-sound" class="icon-pill" type="button" aria-label="音效開關">🔊</button>
+      </div>
+    </header>
+
+    <main class="draw-workspace">
+      <aside class="side-rail" aria-label="動物底圖與動作選擇">
+        <div class="rail-section-label">照住畫</div>
+        <button class="stamp-btn active" data-template="free" type="button">✨<span>自由畫</span></button>
+        <button class="stamp-btn" data-template="cat" type="button">🐱<span>小貓</span></button>
+        <button class="stamp-btn" data-template="dog" type="button">🐶<span>小狗</span></button>
+        <button class="stamp-btn" data-template="fish" type="button">🐟<span>小魚</span></button>
+        <button class="stamp-btn" data-template="butterfly" type="button">🦋<span>蝴蝶</span></button>
+        <button class="stamp-btn" data-template="bird" type="button">🐦<span>小鳥</span></button>
+        <button class="stamp-btn" data-template="dino" type="button">🦕<span>恐龍</span></button>
+        <button class="stamp-btn" data-template="rabbit" type="button">🐰<span>兔子</span></button>
+        <button class="stamp-btn" data-template="elephant" type="button">🐘<span>大象</span></button>
+        <div class="rail-section-label">點樣郁</div>
+        <button class="stamp-btn active" data-motion="hop" type="button">🐰<span>跳跳紮</span></button>
+        <button class="stamp-btn" data-motion="swim" type="button">🌊<span>游水</span></button>
+        <button class="stamp-btn" data-motion="fly" type="button">☁️<span>飛上天</span></button>
+        <button class="stamp-btn" data-motion="dance" type="button">🎵<span>跳舞</span></button>
+      </aside>
+
+      <div class="canvas-stage" id="canvas-stage">
+        <canvas id="guide-canvas" aria-hidden="true"></canvas>
+        <canvas id="draw-canvas" aria-label="繪圖畫布"></canvas>
+        <div class="scan-beam" id="scan-beam"></div>
+        <div class="canvas-hint" id="canvas-hint">用手指畫一隻可愛小動物吧！</div>
+      </div>
+    </main>
+
+    <footer class="draw-dock" aria-label="畫筆與變活工具列">
+      <div class="color-palette" id="color-palette">
+        <button class="color-dot active" data-color="#ff595e" style="background:#ff595e;" type="button" aria-label="紅色"></button>
+        <button class="color-dot" data-color="#ff924c" style="background:#ff924c;" type="button" aria-label="橙色"></button>
+        <button class="color-dot" data-color="#ffca3a" style="background:#ffca3a;" type="button" aria-label="黃色"></button>
+        <button class="color-dot" data-color="#4caf50" style="background:#4caf50;" type="button" aria-label="綠色"></button>
+        <button class="color-dot" data-color="#1982c4" style="background:#1982c4;" type="button" aria-label="藍色"></button>
+        <button class="color-dot" data-color="#8b5cf6" style="background:#8b5cf6;" type="button" aria-label="紫色"></button>
+        <button class="color-dot" data-color="#ff66b3" style="background:#ff66b3;" type="button" aria-label="粉紅色"></button>
+        <button class="color-dot" data-color="#4a3728" style="background:#4a3728;" type="button" aria-label="深啡色"></button>
+      </div>
+
+      <div class="tool-group">
+        <button id="btn-size-md" class="tool-btn active" type="button" aria-label="中筆觸" title="中筆觸">●</button>
+        <button id="btn-size-lg" class="tool-btn" type="button" aria-label="粗筆觸" title="粗筆觸" style="font-size:30px;">●</button>
+        <button id="btn-eraser" class="tool-btn" type="button" aria-label="膠擦" title="膠擦">🧼</button>
+        <button id="btn-undo" class="tool-btn" type="button" aria-label="復原上一步" title="復原">↩️</button>
+        <button id="btn-clear" class="tool-btn danger" type="button" aria-label="清除重畫" title="清除">🗑️</button>
+      </div>
+
+      <button id="btn-magic-alive" class="magic-btn" type="button">
+        <span>✨ 變活！送上大電視 ✨</span>
+      </button>
+    </footer>
+  </section>
+
+  <!-- ================= 3. MAGIC ALIVE PREVIEW OVERLAY ================= -->
+  <div id="overlay-magic" class="hidden" role="dialog" aria-modal="true" aria-label="小動物變活預覽">
+    <div class="magic-card">
+      <h2 class="magic-title">🎉 嘩！你的小動物變活喇！</h2>
+      <div class="magic-stage-box" id="magic-preview-box" title="點一下小動物同佢玩！">
+        <div class="magic-creature-wrap motion-hop" id="magic-creature-wrap">
+          <img id="magic-preview-img" class="magic-creature-img" alt="變活了的小動物" />
+          <div class="magic-eyes" id="magic-preview-eyes">
+            <div class="googly-eye"><div class="googly-pupil"></div></div>
+            <div class="googly-eye"><div class="googly-pupil"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="magic-options">
+        <button id="btn-toggle-eyes" class="icon-pill" type="button">👀 魔法大眼睛：開</button>
+        <button id="btn-magic-poke" class="icon-pill" type="button">💖 同佢玩！</button>
+        <button id="btn-magic-camera" class="icon-pill" type="button" style="background:linear-gradient(135deg,#ffe29f,#ffc857);color:#4a2e00;">📸 同佢影相！</button>
+      </div>
+
+      <div class="magic-actions">
+        <button id="btn-magic-back" class="btn-secondary" type="button">🖍️ 再畫過</button>
+        <button id="btn-magic-send" class="btn-primary" type="button">🚀 送上大電視！</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 3B. IPAD CAMERA AR PHOTO BOOTH ================= -->
+  <div id="overlay-camera" class="hidden" role="dialog" aria-modal="true" aria-label="與小動物鏡頭合照">
+    <div class="camera-card">
+      <div class="camera-header">
+        <h2>📸 同小動物合照！</h2>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="btn-cam-native" class="icon-pill" type="button" style="background:#e0f2fe;color:#0369a1;">📷 拍人像背景</button>
+          <button id="btn-cam-flip" class="icon-pill" type="button">🔄 轉鏡頭</button>
+          <button id="btn-cam-close" class="tv-icon-btn" type="button" aria-label="關閉相機">✕</button>
+        </div>
+      </div>
+
+      <input id="input-cam-native" type="file" accept="image/*" capture="user" class="hidden" />
+
+      <div class="camera-viewport" id="cam-viewport">
+        <video id="cam-video" class="mirrored" autoplay playsinline muted></video>
+        <img id="cam-bg-photo" class="hidden" alt="自拍背景" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;" />
+        <div id="cam-fallback-banner" class="cam-fallback-banner hidden" style="pointer-events:auto;padding:10px 14px;text-align:center;">
+          <div style="margin-bottom:6px;">🔒 Google Sites 嵌入頁限制即時鏡頭</div>
+          <button id="btn-cam-banner-pick" type="button" style="border:none;border-radius:999px;padding:7px 14px;background:#fde047;color:#422006;font-weight:900;font-size:13px;cursor:pointer;">📷 撳呢度開 iPad 相機自拍合照</button>
+        </div>
+        <div id="cam-animal-drag" title="用手指拖拉擺位">
+          <div class="magic-creature-wrap motion-hop" id="cam-animal-motion">
+            <img id="cam-animal-img" alt="你的小動物" />
+            <div class="magic-eyes" id="cam-animal-eyes">
+              <div class="googly-eye"><div class="googly-pupil"></div></div>
+              <div class="googly-eye"><div class="googly-pupil"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="cam-flash" id="cam-flash"></div>
+        <div id="cam-result-wrap" class="hidden">
+          <img id="cam-result-img" alt="合照成品" />
+        </div>
+      </div>
+
+      <div class="camera-hint" id="cam-hint">👆 用手指拖拉小動物放喺膊頭或手心，再撳「影相！」</div>
+
+      <div class="camera-controls" id="cam-live-controls">
+        <button id="btn-cam-smaller" class="icon-pill" type="button" aria-label="縮小動物">➖ 縮細</button>
+        <button id="btn-cam-shutter" class="shutter-btn" type="button">📸 影相！</button>
+        <button id="btn-cam-bigger" class="icon-pill" type="button" aria-label="放大動物">➕ 放大</button>
+      </div>
+
+      <div class="camera-controls hidden" id="cam-result-controls">
+        <button id="btn-cam-retake" class="btn-secondary" type="button" style="padding:0 22px;">🔄 再影一張</button>
+        <button id="btn-cam-save" class="btn-primary" type="button" style="padding:0 26px;">💾 儲存相片</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 4. BIG TV SHARED STAGE (16:9) ================= -->
+  <section id="view-tv" class="hidden" aria-label="大電視魔法舞台">
+    <div class="tv-scene meadow" id="tv-scene">
+      <svg class="tv-scenery-svg" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
+        <!-- Sun -->
+        <circle id="svg-sun" cx="1420" cy="140" r="72" fill="#fde047" opacity="0.95" />
+        <!-- Clouds -->
+        <g fill="#ffffff" opacity="0.82">
+          <ellipse cx="260" cy="150" rx="95" ry="38" />
+          <ellipse cx="310" cy="130" rx="60" ry="34" />
+          <ellipse cx="860" cy="115" rx="110" ry="40" />
+          <ellipse cx="920" cy="95" rx="68" ry="34" />
+        </g>
+        <!-- Rolling hills -->
+        <path id="svg-hills" d="M0,560 Q360,440 780,540 T1600,500 L1600,900 L0,900 Z" fill="#22c55e" opacity="0.38" />
+        <path id="svg-hills-2" d="M0,660 Q450,570 960,650 T1600,620 L1600,900 L0,900 Z" fill="#16a34a" opacity="0.25" />
+      </svg>
+    </div>
+
+    <div id="tv-world">
+      <div class="tv-empty-state" id="tv-empty-state">
+        <h2>✨ 魔法動物舞台準備好喇！</h2>
+        <p>小朋友喺 iPad 畫好動物再按「變活」，小動物就會即刻飛入嚟一齊玩！</p>
+      </div>
+    </div>
+
+    <header class="tv-hud">
+      <div class="tv-hud-group">
+        <button id="btn-tv-home" class="tv-icon-btn" type="button" title="返回主頁" aria-label="返回主頁">🏠</button>
+        <div class="tv-pill">
+          <span class="status-dot local" id="tv-status-dot"></span>
+          <span id="tv-room-label">房間 K3A</span>
+          <span>•</span>
+          <span id="tv-count-label">0 隻動物</span>
+        </div>
+        <button id="btn-tv-timer" class="tv-pill" type="button" title="點擊開始/暫停 30 分鐘活動計時（雙擊重設）">
+          ⏱️ <span id="tv-timer-text">30:00</span>
+        </button>
+      </div>
+
+      <div class="tv-hud-group">
+        <button class="tv-icon-btn active" data-scene="meadow" type="button" title="魔法草原" aria-label="魔法草原">🌳</button>
+        <button class="tv-icon-btn" data-scene="ocean" type="button" title="快樂海洋" aria-label="快樂海洋">🌊</button>
+        <button class="tv-icon-btn" data-scene="sky" type="button" title="彩虹天空" aria-label="彩虹天空">☁️</button>
+        <button id="btn-tv-refresh" class="tv-icon-btn" type="button" title="立即刷新 (R)" aria-label="立即刷新">🔄</button>
+        <button id="btn-tv-bgm" class="tv-icon-btn" type="button" title="背景音樂 BGM 開關 (B)" aria-label="背景音樂開關">🎵</button>
+        <button id="btn-tv-sound" class="tv-icon-btn" type="button" title="音效開關 (M)" aria-label="音效開關">🔊</button>
+        <button id="btn-tv-fullscreen" class="tv-icon-btn" type="button" title="全螢幕" aria-label="全螢幕">⛶</button>
+        <button id="btn-tv-admin" class="tv-icon-btn" type="button" title="老師管理與測試工具" aria-label="老師管理">⚙️</button>
+      </div>
+    </header>
+  </section>
+
+  <!-- ================= 5. TV SPOTLIGHT OVERLAY ================= -->
+  <div id="tv-spotlight" class="hidden" role="dialog" aria-modal="true" aria-label="動物明星特寫">
+    <div class="spotlight-badge" id="spotlight-name">🌟 1號小朋友嘅小動物！</div>
+    <div class="spotlight-stage">
+      <div class="magic-creature-wrap motion-dance" id="spotlight-wrap">
+        <img id="spotlight-img" alt="明星小動物" />
+        <div class="magic-eyes" id="spotlight-eyes">
+          <div class="googly-eye" style="width:34px;height:34px;"><div class="googly-pupil" style="width:15px;height:15px;"></div></div>
+          <div class="googly-eye" style="width:34px;height:34px;"><div class="googly-pupil" style="width:15px;height:15px;"></div></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;">
+      <button id="btn-spotlight-cheer" class="magic-btn" type="button" style="animation:none;">👏 全班拍手歡呼！</button>
+      <button id="btn-spotlight-close" class="btn-secondary" type="button" style="padding:0 24px;">返回舞台 (Esc)</button>
+    </div>
+  </div>
+
+  <!-- ================= 6. KID PICKER MODAL ================= -->
+  <div id="modal-kid-picker" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="選擇小朋友號碼">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>🎈 揀選你的號碼牌</h3>
+        <button id="btn-close-kid-picker" class="tv-icon-btn" type="button" aria-label="關閉">✕</button>
+      </div>
+      <div class="kid-picker-grid" id="kid-picker-grid"></div>
+    </div>
+  </div>
+
+  <!-- ================= 7. TEACHER SETTINGS / ADMIN MODAL ================= -->
+  <div id="modal-settings" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="老師連線與管理設定">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>⚙️ 老師連線與舞台管理</h3>
+        <button id="btn-close-settings" class="tv-icon-btn" type="button" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="field-group">
+        <label for="select-room">班別／活動房間（隔離不同班別作品）</label>
+        <select id="select-room" class="field-input">
+          <option value="K3A">K3A 班</option>
+          <option value="K3B">K3B 班</option>
+          <option value="K3C">K3C 班</option>
+          <option value="DEMO">體驗活動房 (DEMO)</option>
+        </select>
+      </div>
+
+      <div class="admin-btn-grid">
+        <button id="btn-gen-demo" class="admin-action-btn primary" type="button">🐾 生成 3 隻測試動物</button>
+        <button id="btn-clear-stage-ask" class="admin-action-btn danger" type="button">🧹 一鍵清空大電視</button>
+      </div>
+
+      <div class="field-group">
+        <label for="input-firebase-json">Firebase 設定 JSON（跨 iPad 同步至大電視；留空則用本機示範模式）</label>
+        <textarea id="input-firebase-json" class="field-textarea" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
+      </div>
+
+      <div id="diag-status-box" style="padding:10px 12px;border-radius:12px;background:#f8fafc;border:1.5px solid #e2e8f0;font-size:13px;font-weight:700;color:#334155;line-height:1.5;">
+        🔍 正在檢查雲端連線狀態...
+      </div>
+
+      <div class="admin-btn-grid">
+        <button id="btn-save-firebase" class="admin-action-btn primary" type="button">💾 儲存並連線雲端</button>
+        <button id="btn-test-cloud" class="admin-action-btn" type="button" style="background:#ecfdf5;color:#065f46;border-color:#a7f3d0;">🔍 測試雲端讀寫</button>
+      </div>
+
+      <div class="admin-btn-grid" style="grid-template-columns:1fr;">
+        <button id="btn-copy-rules" class="admin-action-btn" type="button">📋 複製 Firestore 安全規則</button>
+      </div>
+
+      <div class="field-group">
+        <label>配套 Firestore Security Rules（路徑隔離：k3_ai_doodle/{roomId}/animals）</label>
+        <div class="rules-box" id="firestore-rules-code">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /k3_ai_doodle/{roomId}/animals/{slotId} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasAll(['label', 'imageData', 'motion', 'updatedAt'])
+        && request.resource.data.imageData is string
+        && request.resource.data.imageData.size() &lt; 450000;
+      allow delete: if true;
+    }
+  }
+}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 8. CONFIRM MODAL (NO NATIVE confirm()) ================= -->
+  <div id="modal-confirm" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="確認操作">
+    <div class="modal-box" style="max-width:400px;text-align:center;">
+      <h3 id="confirm-title" style="margin:0;font-size:20px;">確定要清除嗎？</h3>
+      <p id="confirm-desc" style="margin:0;color:var(--ink-soft);font-weight:600;font-size:15px;"></p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;">
+        <button id="btn-confirm-cancel" class="btn-secondary" type="button">取消</button>
+        <button id="btn-confirm-ok" class="btn-primary" style="background:var(--accent-red);" type="button">確定清除</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-bar" role="status" aria-live="polite"></div>
+
+  <script type="module">
+    /* ==================== 1. SAFE STORAGE & CONSTANTS ==================== */
+    const ROOM_LIST = ['K3A', 'K3B', 'K3C', 'DEMO'];
+    const KID_EMOJIS = ['🍎', '🍌', '🍇', '🍓', '🍊', '🍉', '🌟', '🎈', '🌈', '🍀', '🎀', '🚀', '🌻', '🍒', '🧁', '🎵'];
+    const STORAGE_KEY_CFG = 'k3_ai_doodle_cfg_v1';
+    const STORAGE_KEY_LOCAL_ANIMALS = 'k3_ai_doodle_local_animals_v1';
+    const STORAGE_KEY_ROOM = 'k3_ai_doodle_room_v1';
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyDY7sKS2FfVNJXuNEantXwiUywntIHlN0w',
+      authDomain: 'lingoi-beyblade-2026.firebaseapp.com',
+      projectId: 'lingoi-beyblade-2026',
+      storageBucket: 'lingoi-beyblade-2026.firebasestorage.app',
+      messagingSenderId: '693010466282',
+      appId: '1:693010466282:web:d7fe2d4271266e97f11e93'
+    };
+
+    const safeStorage = {
+      get(key, fallback = null) {
+        try {
+          const val = window.localStorage.getItem(key);
+          return val !== null ? val : fallback;
+        } catch {
+          return fallback;
+        }
+      },
+      set(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+        } catch {
+          /* ignore quota or sandbox restrictions */
+        }
+      }
+    };
+
+    /* ==================== 2. APP STATE ==================== */
+    const state = {
+      view: 'home', // 'home' | 'draw' | 'tv'
+      roomId: (() => {
+        const saved = safeStorage.get(STORAGE_KEY_ROOM, 'K3A');
+        return ROOM_LIST.includes(saved) ? saved : 'K3A';
+      })(),
+      soundOn: true,
+      bgmOn: false,
+      bgmTimer: null,
+      bgmStep: 0,
+      bgmDuckedUntil: 0,
+      kidIndex: 0, // 0..15 -> 1號..16號
+      brushColor: '#ff595e',
+      brushSize: 12,
+      isEraser: false,
+      template: 'free',
+      motion: 'hop',
+      showEyes: true,
+      hasDrawn: false,
+      history: [],
+      capturedDataUrl: null,
+      sendingLock: false,
+
+      // Sync & Cloud
+      syncMode: 'connecting', // 'cloud' | 'perm_error' | 'local' | 'connecting'
+      activeConfig: null,
+      lastCloudError: '',
+      db: null,
+      fbMods: null,
+      unsubSnapshot: null,
+      pollTimer: null,
+      channel: null,
+
+      // TV Stage
+      scene: 'meadow',
+      animalsMap: {}, // { slotId: { slotId, label, imageData, motion, showEyes, updatedAt } }
+      actors: {},     // { slotId: { x, y, vx, vy, phase, el } }
+      rafId: null,
+      lastFrameTs: 0,
+      tvBootTs: Date.now(),
+
+      // 30-min Workshop Timer (timestamp delta-time)
+      timerDurationMs: 30 * 60 * 1000,
+      timerRemainingMs: 30 * 60 * 1000,
+      timerRunning: false,
+      timerLastPerf: 0,
+      timerRaf: null,
+
+      // Camera AR Photo Booth
+      camStream: null,
+      camFacing: 'user',
+      camScale: 1,
+      camPosX: 0.72,
+      camPosY: 0.56,
+      camReady: false,
+      camBgImg: null,
+      camPhotoUrl: null,
+
+      // Confirm modal callback
+      pendingConfirm: null
+    };
+
+    /* ==================== 3. WEB AUDIO SYNTHESIZER (OFFLINE-SAFE) ==================== */
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!state.soundOn) return null;
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      } catch {
+        return null;
+      }
+    }
+
+    function playTone(freq, dur = 0.12, type = 'sine', gainVal = 0.14, delay = 0) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      try {
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      } catch { /* ignore */ }
+    }
+
+    function playMagicWandSfx() {
+      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98];
+      notes.forEach((n, i) => playTone(n, 0.22, 'triangle', 0.15, i * 0.08));
+    }
+
+    function playPopSfx() {
+      playTone(440, 0.09, 'sine', 0.16, 0);
+      playTone(660, 0.14, 'sine', 0.14, 0.06);
+    }
+
+    function playCheerSfx() {
+      state.bgmDuckedUntil = performance.now() + 1800;
+      const chord = [523.25, 659.25, 783.99, 1046.5];
+      chord.forEach((n, i) => playTone(n, 0.35, 'triangle', 0.13, i * 0.06));
+      playTone(1318.5, 0.45, 'sine', 0.15, 0.28);
+    }
+
+    const BGM_MELODY = [
+      523.25, 659.25, 783.99, 659.25, 880.0, 783.99, 659.25, 587.33,
+      523.25, 587.33, 659.25, 783.99, 1046.5, 880.0, 783.99, 0
+    ];
+    const BGM_BASS = [261.63, 0, 196.0, 0, 220.0, 0, 196.0, 0, 261.63, 0, 293.66, 0, 329.63, 0, 196.0, 0];
+
+    function startBgmLoop() {
+      stopBgmLoop();
+      if (!state.bgmOn || !state.soundOn) return;
+      ensureAudio();
+      state.bgmTimer = setInterval(() => {
+        if (!state.bgmOn || !state.soundOn || state.view !== 'tv' || document.hidden) return;
+        const idx = state.bgmStep % BGM_MELODY.length;
+        state.bgmStep += 1;
+        const duck = performance.now() < state.bgmDuckedUntil ? 0.25 : 1;
+        const mFreq = BGM_MELODY[idx];
+        const bFreq = BGM_BASS[idx];
+        if (mFreq > 0) playTone(mFreq, 0.26, 'sine', 0.045 * duck, 0);
+        if (bFreq > 0) playTone(bFreq, 0.38, 'triangle', 0.03 * duck, 0);
+      }, 360);
+    }
+
+    function stopBgmLoop() {
+      if (state.bgmTimer) {
+        clearInterval(state.bgmTimer);
+        state.bgmTimer = null;
+      }
+    }
+
+    function toggleBgm() {
+      ensureAudio();
+      state.bgmOn = !state.bgmOn;
+      const btn = document.getElementById('btn-tv-bgm');
+      if (btn) btn.classList.toggle('active', state.bgmOn);
+      if (state.bgmOn) {
+        if (!state.soundOn) {
+          state.soundOn = true;
+          document.getElementById('btn-draw-sound').textContent = '🔊';
+          document.getElementById('btn-tv-sound').textContent = '🔊';
+        }
+        startBgmLoop();
+        showToast('🎵 已開啟大電視輕快背景音樂');
+      } else {
+        stopBgmLoop();
+        showToast('🔇 已暫停背景音樂');
+      }
+    }
+
+    function speakCantonese(text) {
+      if (!state.soundOn || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-HK';
+        utter.rate = 1.05;
+        utter.pitch = 1.15;
+        window.speechSynthesis.speak(utter);
+      } catch { /* ignore */ }
+    }
+
+    /* ==================== 4. UI HELPERS (TOAST, PARTICLES, CONFIRM) ==================== */
+    let toastTimer = null;
+    function showToast(msg) {
+      const bar = document.getElementById('toast-bar');
+      bar.textContent = msg;
+      bar.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => bar.classList.remove('show'), 2600);
+    }
+
+    function spawnParticles(x, y, emojis = ['✨', '💖', '⭐', '🎵'], count = 8) {
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'pop-particle';
+        el.textContent = emojis[i % emojis.length];
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const dist = 60 + Math.random() * 80;
+        el.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        el.style.setProperty('--dy', `${Math.sin(angle) * dist - 30}px`);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1150);
+      }
+    }
+
+    function openConfirm(title, desc, onOk) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-desc').textContent = desc;
+      state.pendingConfirm = onOk;
+      document.getElementById('modal-confirm').classList.remove('hidden');
+    }
+
+    function closeConfirm() {
+      document.getElementById('modal-confirm').classList.add('hidden');
+      state.pendingConfirm = null;
+    }
+
+    function updateStatusUI() {
+      const dotClass = state.syncMode === 'cloud' ? 'status-dot cloud'
+        : state.syncMode === 'perm_error' ? 'status-dot offline'
+        : state.syncMode === 'local' ? 'status-dot local' : 'status-dot local';
+      const modeText = state.syncMode === 'cloud' ? '雲端即時同步'
+        : state.syncMode === 'perm_error' ? 'Firebase 規則未發布 (403)'
+        : state.syncMode === 'connecting' ? '正在連線雲端...'
+        : '本機模式（未連雲端）';
+
+      document.getElementById('home-status-dot').className = dotClass;
+      document.getElementById('home-status-text').textContent = `${modeText}（房間：${state.roomId}）`;
+      document.getElementById('draw-status-dot').className = dotClass;
+      document.getElementById('draw-room-badge').textContent = state.roomId;
+      document.getElementById('tv-status-dot').className = dotClass;
+      document.getElementById('tv-room-label').textContent = `房間 ${state.roomId}`;
+
+      const diagBox = document.getElementById('diag-status-box');
+      if (diagBox) {
+        const proj = state.activeConfig ? state.activeConfig.projectId : '未設定';
+        if (state.syncMode === 'cloud') {
+          diagBox.style.background = '#ecfdf5';
+          diagBox.style.borderColor = '#6ee7b7';
+          diagBox.style.color = '#065f46';
+          diagBox.textContent = `🟢 已連線雲端專案「${proj}」（房間：${state.roomId}）。請確保 iPad 同大電視揀選同一個房間！`;
+        } else if (state.syncMode === 'perm_error') {
+          diagBox.style.background = '#fef2f2';
+          diagBox.style.borderColor = '#fca5a5';
+          diagBox.style.color = '#991b1b';
+          diagBox.textContent = `🔴 Firebase 權限被拒 (403)：請到 Firebase Console → Firestore → 規則，按藍色「發布」掣生效！`;
+        } else if (state.syncMode === 'connecting') {
+          diagBox.style.background = '#f8fafc';
+          diagBox.style.borderColor = '#cbd5e1';
+          diagBox.style.color = '#334155';
+          diagBox.textContent = `🔄 正在測試連線至「${proj}」...`;
+        } else {
+          diagBox.style.background = '#fffbeb';
+          diagBox.style.borderColor = '#fcd34d';
+          diagBox.style.color = '#92400e';
+          diagBox.textContent = `⚠️ 目前為本機模式（跨裝置睇唔到）${state.lastCloudError ? '：' + state.lastCloudError : ''}`;
+        }
+      }
+    }
+
+    /* ==================== 5. SYNC LAYER (FIREBASE + BROADCASTCHANNEL + LOCALSTORAGE) ==================== */
+    function initBroadcastChannel() {
+      try {
+        if ('BroadcastChannel' in window) {
+          state.channel = new BroadcastChannel('k3_ai_animal_doodle_bus');
+          state.channel.onmessage = (ev) => {
+            if (!ev.data || ev.data.roomId !== state.roomId) return;
+            if (ev.data.type === 'sync_all' && state.syncMode !== 'cloud') {
+              applyAnimalsSnapshot(ev.data.animals || {}, true);
+            }
+          };
+        }
+      } catch {
+        state.channel = null;
+      }
+    }
+
+    function getLocalRoomAnimals() {
+      try {
+        const raw = safeStorage.get(STORAGE_KEY_LOCAL_ANIMALS, '{}');
+        const all = JSON.parse(raw);
+        return all[state.roomId] || {};
+      } catch {
+        return {};
+      }
+    }
+
+    function saveLocalRoomAnimals(map) {
+      try {
+        const raw = safeStorage.get(STORAGE_KEY_LOCAL_ANIMALS, '{}');
+        const all = JSON.parse(raw);
+        all[state.roomId] = map;
+        safeStorage.set(STORAGE_KEY_LOCAL_ANIMALS, JSON.stringify(all));
+        if (state.channel) {
+          state.channel.postMessage({ type: 'sync_all', roomId: state.roomId, animals: map });
+        }
+      } catch { /* ignore */ }
+    }
+
+    function fetchWithTimeout(url, options = {}, timeoutMs = 7000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      return fetch(url, { ...options, signal: controller.signal })
+        .finally(() => clearTimeout(timer));
+    }
+
+    function getFirestoreRestBase(cfg) {
+      return `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(cfg.projectId)}/databases/(default)/documents`;
+    }
+
+    function decodeFirestoreDoc(docObj) {
+      const f = docObj.fields || {};
+      const nameParts = (docObj.name || '').split('/');
+      const docId = nameParts[nameParts.length - 1] || '';
+      const updatedAtRaw = f.updatedAt ? (f.updatedAt.integerValue || f.updatedAt.doubleValue || 0) : 0;
+      return {
+        slotId: (f.slotId && f.slotId.stringValue) || docId,
+        label: (f.label && f.label.stringValue) || docId,
+        imageData: (f.imageData && f.imageData.stringValue) || '',
+        motion: (f.motion && f.motion.stringValue) || 'hop',
+        showEyes: f.showEyes && typeof f.showEyes.booleanValue === 'boolean' ? f.showEyes.booleanValue : true,
+        updatedAt: Number(updatedAtRaw) || 0
+      };
+    }
+
+    function encodeFirestoreDoc(record) {
+      return {
+        fields: {
+          slotId: { stringValue: String(record.slotId || '') },
+          label: { stringValue: String(record.label || '') },
+          imageData: { stringValue: String(record.imageData || '') },
+          motion: { stringValue: String(record.motion || 'hop') },
+          showEyes: { booleanValue: record.showEyes !== false },
+          updatedAt: { integerValue: String(Math.floor(Number(record.updatedAt) || Date.now())) }
+        }
+      };
+    }
+
+    async function restListAnimals(cfg, roomId) {
+      const url = `${getFirestoreRestBase(cfg)}/k3_ai_doodle/${encodeURIComponent(roomId)}/animals?pageSize=100&key=${encodeURIComponent(cfg.apiKey)}`;
+      const res = await fetchWithTimeout(url, { method: 'GET', cache: 'no-store' }, 7000);
+      if (res.status === 403) {
+        const err = new Error('PERMISSION_DENIED');
+        err.code = 'permission-denied';
+        throw err;
+      }
+      if (!res.ok) {
+        const txt = await res.text().catch(() => '');
+        throw new Error(`HTTP ${res.status} ${txt.slice(0, 80)}`);
+      }
+      const data = await res.json();
+      const map = {};
+      if (Array.isArray(data.documents)) {
+        data.documents.forEach((d) => {
+          const item = decodeFirestoreDoc(d);
+          if (item.slotId && item.slotId !== '_ping_test' && item.imageData) {
+            map[item.slotId] = item;
+          }
+        });
+      }
+      return map;
+    }
+
+    async function restWriteAnimal(cfg, roomId, record) {
+      const url = `${getFirestoreRestBase(cfg)}/k3_ai_doodle/${encodeURIComponent(roomId)}/animals/${encodeURIComponent(record.slotId)}?key=${encodeURIComponent(cfg.apiKey)}`;
+      const res = await fetchWithTimeout(url, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(encodeFirestoreDoc(record))
+      }, 9000);
+      if (res.status === 403) {
+        const err = new Error('PERMISSION_DENIED');
+        err.code = 'permission-denied';
+        throw err;
+      }
+      if (!res.ok) {
+        const txt = await res.text().catch(() => '');
+        throw new Error(`HTTP ${res.status} ${txt.slice(0, 100)}`);
+      }
+      return true;
+    }
+
+    async function restDeleteAnimal(cfg, roomId, slotId) {
+      const url = `${getFirestoreRestBase(cfg)}/k3_ai_doodle/${encodeURIComponent(roomId)}/animals/${encodeURIComponent(slotId)}?key=${encodeURIComponent(cfg.apiKey)}`;
+      const res = await fetchWithTimeout(url, { method: 'DELETE' }, 7000);
+      if (res.status === 403) {
+        const err = new Error('PERMISSION_DENIED');
+        err.code = 'permission-denied';
+        throw err;
+      }
+      return res.ok || res.status === 404;
+    }
+
+    async function initFirebaseFromSavedConfig(showFeedback = false) {
+      const raw = safeStorage.get(STORAGE_KEY_CFG, '').trim();
+      let cfg = DEFAULT_FIREBASE_CONFIG;
+      if (raw === 'LOCAL_ONLY') {
+        state.syncMode = 'local';
+        state.activeConfig = null;
+        state.db = null;
+        state.lastCloudError = '已手動切換為本機模式';
+        stopTvListeners();
+        updateStatusUI();
+        if (state.view === 'tv') applyAnimalsSnapshot(getLocalRoomAnimals(), false);
+        return;
+      }
+
+      try {
+        if (raw) cfg = JSON.parse(raw);
+        if (!cfg.apiKey || !cfg.projectId) throw new Error('設定缺少 apiKey 或 projectId');
+      } catch (parseErr) {
+        state.syncMode = 'local';
+        state.activeConfig = null;
+        state.lastCloudError = 'Firebase JSON 格式錯誤';
+        updateStatusUI();
+        if (showFeedback) showToast('⚠️ Firebase JSON 格式錯誤，請檢查設定');
+        return;
+      }
+
+      state.activeConfig = cfg;
+      state.syncMode = 'connecting';
+      state.lastCloudError = '';
+      updateStatusUI();
+
+      // Step 1: Fast, firewall-friendly REST verification (never stalls on iPad/school Wi-Fi)
+      let restOk = false;
+      try {
+        await restListAnimals(cfg, state.roomId);
+        restOk = true;
+        state.syncMode = 'cloud';
+        state.lastCloudError = '';
+        updateStatusUI();
+        if (showFeedback) showToast('🟢 已連線 Firebase 雲端即時同步！');
+        if (state.view === 'tv') startTvSync();
+      } catch (err) {
+        if (err && err.code === 'permission-denied') {
+          state.syncMode = 'perm_error';
+          state.lastCloudError = 'Firebase 安全規則未發布 (403)';
+          updateStatusUI();
+          if (showFeedback) showToast('🔴 Firebase 權限被拒 (403)，請到 Firebase Console 按「發布」！');
+          return;
+        }
+        state.lastCloudError = err ? err.message : '連線逾時';
+      }
+
+      // Step 2: Also load Firebase JS SDK in background for instant sub-second onSnapshot push
+      try {
+        const [appMod, fsMod] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js')
+        ]);
+        const appName = 'k3-doodle-' + cfg.projectId;
+        const existing = appMod.getApps().find((a) => a.name === appName);
+        const app = existing || appMod.initializeApp(cfg, appName);
+
+        let db;
+        try {
+          db = fsMod.initializeFirestore(app, {
+            experimentalForceLongPolling: true,
+            useFetchStreams: false
+          });
+        } catch {
+          db = fsMod.getFirestore(app);
+        }
+
+        state.db = db;
+        state.fbMods = fsMod;
+        if (!restOk) {
+          state.syncMode = 'cloud';
+          state.lastCloudError = '';
+          updateStatusUI();
+          if (showFeedback) showToast('🟢 已連線 Firebase 雲端即時同步！');
+        }
+        if (state.view === 'tv') startTvSync();
+      } catch (sdkErr) {
+        state.db = null;
+        if (!restOk) {
+          state.syncMode = 'local';
+          state.lastCloudError = '未能連線至雲端伺服器（請檢查網絡或勿在離線預覽測試）';
+          updateStatusUI();
+          if (showFeedback) showToast('⚠️ 無法連線雲端，目前僅為本機同步');
+        }
+      }
+    }
+
+    async function runCloudSelfTest() {
+      const diagBox = document.getElementById('diag-status-box');
+      const cfg = state.activeConfig || DEFAULT_FIREBASE_CONFIG;
+      if (diagBox) {
+        diagBox.style.background = '#f8fafc';
+        diagBox.style.borderColor = '#cbd5e1';
+        diagBox.style.color = '#334155';
+        diagBox.textContent = '⏳ 正在進行真實雲端寫入＋讀取測試...';
+      }
+      const pingRec = {
+        slotId: '_ping_test',
+        label: 'ping',
+        imageData: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+        motion: 'hop',
+        showEyes: false,
+        updatedAt: Date.now()
+      };
+      try {
+        await restWriteAnimal(cfg, state.roomId, pingRec);
+        await restListAnimals(cfg, state.roomId);
+        await restDeleteAnimal(cfg, state.roomId, '_ping_test').catch(() => {});
+        state.syncMode = 'cloud';
+        state.lastCloudError = '';
+        updateStatusUI();
+        if (diagBox) {
+          diagBox.style.background = '#ecfdf5';
+          diagBox.style.borderColor = '#6ee7b7';
+          diagBox.style.color = '#065f46';
+          diagBox.textContent = `✅ 雲端讀寫測試成功！房間「${state.roomId}」已可跨裝置同步（iPad 與另一部電腦須選同一房間）。`;
+        }
+        showToast('✅ 雲端讀寫測試成功！');
+      } catch (err) {
+        if (err && err.code === 'permission-denied') {
+          state.syncMode = 'perm_error';
+          state.lastCloudError = 'Firebase 安全規則未發布 (403)';
+          updateStatusUI();
+          showToast('🔴 測試失敗：Firebase 安全規則未發布 (403)');
+        } else {
+          state.syncMode = 'local';
+          state.lastCloudError = err ? err.message : '網絡無法存取 Firestore';
+          updateStatusUI();
+          showToast('❌ 無法連線 Firestore：請檢查網絡環境');
+        }
+      }
+    }
+
+    async function publishAnimal(record) {
+      // Always save locally first (offline-first fallback)
+      const localMap = getLocalRoomAnimals();
+      localMap[record.slotId] = record;
+      saveLocalRoomAnimals(localMap);
+
+      const cfg = state.activeConfig;
+      if (!cfg) {
+        return { cloudSynced: false, reason: '未設定 Firebase（目前為本機模式）' };
+      }
+
+      // Primary: Direct Firestore REST PATCH (reliable on iPad Safari & school Wi-Fi, never hangs)
+      try {
+        await restWriteAnimal(cfg, state.roomId, record);
+        if (state.syncMode !== 'cloud') {
+          state.syncMode = 'cloud';
+          state.lastCloudError = '';
+          updateStatusUI();
+        }
+        return { cloudSynced: true };
+      } catch (restErr) {
+        if (restErr && restErr.code === 'permission-denied') {
+          state.syncMode = 'perm_error';
+          state.lastCloudError = 'Firebase 安全規則未發布 (403)';
+          updateStatusUI();
+          throw restErr;
+        }
+        // Secondary: Firebase JS SDK setDoc fallback
+        if (state.db && state.fbMods) {
+          const { doc, setDoc } = state.fbMods;
+          const ref = doc(state.db, 'k3_ai_doodle', state.roomId, 'animals', record.slotId);
+          await Promise.race([
+            setDoc(ref, record),
+            new Promise((_, rej) => setTimeout(() => rej(new Error('雲端傳送逾時')), 7000))
+          ]);
+          return { cloudSynced: true };
+        }
+        throw restErr;
+      }
+    }
+
+    async function clearAllAnimalsInRoom() {
+      saveLocalRoomAnimals({});
+      applyAnimalsSnapshot({}, false);
+
+      const cfg = state.activeConfig;
+      if (cfg) {
+        try {
+          const existingMap = await restListAnimals(cfg, state.roomId);
+          await Promise.all(Object.keys(existingMap).map((id) => restDeleteAnimal(cfg, state.roomId, id)));
+          return;
+        } catch {
+          /* fallback to SDK below */
+        }
+      }
+      if (state.syncMode === 'cloud' && state.db && state.fbMods) {
+        const { collection, getDocs, deleteDoc } = state.fbMods;
+        const colRef = collection(state.db, 'k3_ai_doodle', state.roomId, 'animals');
+        const snap = await getDocs(colRef);
+        await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
+      }
+    }
+
+    function stopTvListeners() {
+      if (state.unsubSnapshot) {
+        try { state.unsubSnapshot(); } catch { /* ignore */ }
+        state.unsubSnapshot = null;
+      }
+      if (state.pollTimer) {
+        clearInterval(state.pollTimer);
+        state.pollTimer = null;
+      }
+    }
+
+    async function fetchTvCloudOnce(allowCelebrate = false) {
+      const cfg = state.activeConfig;
+      if (!cfg || state.syncMode === 'local') {
+        applyAnimalsSnapshot(getLocalRoomAnimals(), allowCelebrate);
+        return;
+      }
+      try {
+        const rebuilt = await restListAnimals(cfg, state.roomId);
+        if (state.syncMode !== 'cloud') {
+          state.syncMode = 'cloud';
+          state.lastCloudError = '';
+          updateStatusUI();
+        }
+        applyAnimalsSnapshot(rebuilt, allowCelebrate);
+      } catch (err) {
+        if (err && err.code === 'permission-denied') {
+          state.syncMode = 'perm_error';
+          state.lastCloudError = 'Firebase 安全規則未發布 (403)';
+          updateStatusUI();
+          return;
+        }
+        if (state.db && state.fbMods) {
+          try {
+            const { collection, getDocs } = state.fbMods;
+            const colRef = collection(state.db, 'k3_ai_doodle', state.roomId, 'animals');
+            const snap = await getDocs(colRef);
+            const rebuilt = {};
+            snap.forEach((d) => {
+              if (d.id !== '_ping_test') rebuilt[d.id] = { ...d.data(), slotId: d.id };
+            });
+            applyAnimalsSnapshot(rebuilt, allowCelebrate);
+          } catch { /* ignore transient */ }
+        }
+      }
+    }
+
+    function startTvSync() {
+      stopTvListeners();
+      if (state.activeConfig && state.syncMode !== 'local') {
+        // Immediate REST fetch so TV populates right away
+        fetchTvCloudOnce(false);
+
+        // Attach real-time SDK listener if available
+        if (state.db && state.fbMods) {
+          const { collection, onSnapshot } = state.fbMods;
+          const colRef = collection(state.db, 'k3_ai_doodle', state.roomId, 'animals');
+          state.unsubSnapshot = onSnapshot(colRef, (snap) => {
+            const rebuilt = {};
+            snap.forEach((d) => {
+              if (d.id !== '_ping_test') rebuilt[d.id] = { ...d.data(), slotId: d.id };
+            });
+            applyAnimalsSnapshot(rebuilt, true);
+          }, (err) => {
+            if (err && err.code === 'permission-denied') {
+              state.syncMode = 'perm_error';
+              state.lastCloudError = 'Firebase 安全規則未發布 (403)';
+              updateStatusUI();
+            }
+          });
+        }
+
+        // 2.5-second REST backup polling (pauses when tab hidden)
+        state.pollTimer = setInterval(() => {
+          if (!document.hidden && state.view === 'tv') {
+            fetchTvCloudOnce(true);
+          }
+        }, 2500);
+      } else {
+        applyAnimalsSnapshot(getLocalRoomAnimals(), false);
+        state.pollTimer = setInterval(() => {
+          if (!document.hidden && state.view === 'tv') {
+            applyAnimalsSnapshot(getLocalRoomAnimals(), true);
+          }
+        }, 2500);
+      }
+    }
+
+    /* ==================== 6. VIEW ROUTING ==================== */
+    function switchView(next) {
+      state.view = next;
+      document.getElementById('view-home').classList.toggle('hidden', next !== 'home');
+      document.getElementById('view-draw').classList.toggle('hidden', next !== 'draw');
+      document.getElementById('view-tv').classList.toggle('hidden', next !== 'tv');
+
+      if (next === 'draw') {
+        stopTvListeners();
+        stopTvAnimationLoop();
+        stopBgmLoop();
+        requestAnimationFrame(() => resizeDrawCanvas(true));
+      } else if (next === 'tv') {
+        state.tvBootTs = Date.now();
+        startTvSync();
+        startTvAnimationLoop();
+        if (state.bgmOn) startBgmLoop();
+      } else {
+        stopTvListeners();
+        stopTvAnimationLoop();
+        stopBgmLoop();
+      }
+      updateStatusUI();
+    }
+
+    /* ==================== 7. iPAD DRAWING ENGINE ==================== */
+    const drawCanvas = document.getElementById('draw-canvas');
+    const guideCanvas = document.getElementById('guide-canvas');
+    const drawCtx = drawCanvas.getContext('2d', { willReadFrequently: true });
+    const guideCtx = guideCanvas.getContext('2d');
+    let isDrawing = false;
+    let lastPt = null;
+
+    function resizeDrawCanvas(preserve = true) {
+      const stage = document.getElementById('canvas-stage');
+      const rect = stage.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      let prevData = null;
+      if (preserve && drawCanvas.width > 0 && drawCanvas.height > 0 && state.hasDrawn) {
+        prevData = drawCanvas.toDataURL('image/png');
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      drawCanvas.width = Math.floor(rect.width * dpr);
+      drawCanvas.height = Math.floor(rect.height * dpr);
+      guideCanvas.width = drawCanvas.width;
+      guideCanvas.height = drawCanvas.height;
+
+      drawCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      guideCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawCtx.lineCap = 'round';
+      drawCtx.lineJoin = 'round';
+
+      if (prevData) {
+        const img = new Image();
+        img.onload = () => drawCtx.drawImage(img, 0, 0, rect.width, rect.height);
+        img.src = prevData;
+      }
+
+      renderGuideTemplate();
+    }
+
+    function renderGuideTemplate() {
+      const w = guideCanvas.clientWidth;
+      const h = guideCanvas.clientHeight;
+      guideCtx.clearRect(0, 0, w, h);
+      if (state.template === 'free' || !w || !h) return;
+
+      const cx = w / 2;
+      const cy = h / 2;
+      const r = Math.min(w, h) * 0.28;
+
+      guideCtx.save();
+      guideCtx.strokeStyle = '#6366f1';
+      guideCtx.lineWidth = 4;
+      guideCtx.setLineDash([12, 10]);
+      guideCtx.lineCap = 'round';
+      guideCtx.lineJoin = 'round';
+
+      if (state.template === 'cat') {
+        guideCtx.beginPath();
+        guideCtx.arc(cx, cy + r * 0.1, r, 0, Math.PI * 2);
+        guideCtx.stroke();
+        // Ears
+        guideCtx.beginPath();
+        guideCtx.moveTo(cx - r * 0.8, cy - r * 0.45);
+        guideCtx.lineTo(cx - r * 0.55, cy - r * 1.15);
+        guideCtx.lineTo(cx - r * 0.12, cy - r * 0.82);
+        guideCtx.moveTo(cx + r * 0.8, cy - r * 0.45);
+        guideCtx.lineTo(cx + r * 0.55, cy - r * 1.15);
+        guideCtx.lineTo(cx + r * 0.12, cy - r * 0.82);
+        guideCtx.stroke();
+        // Whiskers
+        guideCtx.beginPath();
+        guideCtx.moveTo(cx - r * 1.35, cy + r * 0.05); guideCtx.lineTo(cx - r * 0.75, cy + r * 0.12);
+        guideCtx.moveTo(cx - r * 1.35, cy + r * 0.3);  guideCtx.lineTo(cx - r * 0.75, cy + r * 0.26);
+        guideCtx.moveTo(cx + r * 1.35, cy + r * 0.05); guideCtx.lineTo(cx + r * 0.75, cy + r * 0.12);
+        guideCtx.moveTo(cx + r * 1.35, cy + r * 0.3);  guideCtx.lineTo(cx + r * 0.75, cy + r * 0.26);
+        guideCtx.stroke();
+      } else if (state.template === 'dog') {
+        guideCtx.beginPath();
+        guideCtx.arc(cx, cy, r * 0.95, 0, Math.PI * 2);
+        guideCtx.stroke();
+        // Floppy ears
+        guideCtx.beginPath();
+        guideCtx.ellipse(cx - r * 1.05, cy + r * 0.1, r * 0.35, r * 0.72, 0.2, 0, Math.PI * 2);
+        guideCtx.stroke();
+        guideCtx.beginPath();
+        guideCtx.ellipse(cx + r * 1.05, cy + r * 0.1, r * 0.35, r * 0.72, -0.2, 0, Math.PI * 2);
+        guideCtx.stroke();
+        // Nose
+        guideCtx.beginPath();
+        guideCtx.ellipse(cx, cy + r * 0.2, r * 0.22, r * 0.15, 0, 0, Math.PI * 2);
+        guideCtx.stroke();
+      } else if (state.template === 'fish') {
+        guideCtx.beginPath();
+        guideCtx.ellipse(cx - r * 0.15, cy, r * 1.15, r * 0.72, 0, 0, Math.PI * 2);
+        guideCtx.stroke();
+        // Tail
+        guideCtx.beginPath();
+        guideCtx.moveTo(cx + r * 0.95, cy);
+        guideCtx.lineTo(cx + r * 1.55, cy - r * 0.58);
+        guideCtx.lineTo(cx + r * 1.55, cy + r * 0.58);
+        guideCtx.closePath();
+        guideCtx.stroke();
+      } else if (state.template === 'butterfly') {
+        guideCtx.beginPath();
+        guideCtx.ellipse(cx, cy, r * 0.16, r * 0.85, 0, 0, Math.PI * 2);
+        guideCtx.stroke();
+        // 4 wings
+        [[-1, -0.45, 0.85, 0.55], [1, -0.45, 0.85, 0.55], [-1, 0.45, 0.65, 0.45], [1, 0.45, 0.65, 0.45]].forEach(([sx, sy, rx, ry]) => {
+          guideCtx.beginPath();
+          guideCtx.ellipse(cx + sx * r * 0.82, cy + sy * r * 0.75, r * rx, r * ry, sx * sy * 0.3, 0, Math.PI * 2);
+          guideCtx.stroke();
+        });
+      } else if (state.template === 'bird') {
+        guideCtx.beginPath();
+        guideCtx.ellipse(cx, cy + r * 0.1, r * 0.95, r * 0.75, 0, 0, Math.PI * 2);
+        guideCtx.stroke();
+        // Beak
+        guideCtx.beginPath();
+        guideCtx.moveTo(cx - r * 0.9, cy - r * 0.08);
+        guideCtx.lineTo(cx - r * 1.38, cy + r * 0.08);
+        guideCtx.lineTo(cx - r * 0.9, cy + r * 0.25);
+        guideCtx.stroke();
+        // Wing
+        guideCtx.beginPath();
+        guideCtx.ellipse(cx + r * 0.2, cy + r * 0.15, r * 0.55, r * 0.32, -0.25, 0, Math.PI * 2);
+        guideCtx.stroke();
+      } else if (state.template === 'dino') {
+        // Round body
+        guideCtx.beginPath();
+        guideCtx.ellipse(cx + r * 0.12, cy + r * 0.28, r * 0.85, r * 0.55, 0, 0, Math.PI * 2);
+        guideCtx.stroke();
+        // Long neck & head
+        guideCtx.beginPath();
+        guideCtx.moveTo(cx - r * 0.48, cy + r * 0.05);
+        guideCtx.quadraticCurveTo(cx - r * 0.72, cy - r * 0.6, cx - r * 0.55, cy - r * 0.92);
+        guideCtx.stroke();
+        guideCtx.beginPath();
+        guideCtx.ellipse(cx - r * 0.72, cy - r * 0.95, r * 0.42, r * 0.28, -0.1, 0, Math.PI * 2);
+        guideCtx.stroke();
+        // Tail
+        guideCtx.beginPath();
+        guideCtx.moveTo(cx + r * 0.92, cy + r * 0.28);
+        guideCtx.quadraticCurveTo(cx + r * 1.45, cy + r * 0.25, cx + r * 1.55, cy - r * 0.15);
+        guideCtx.stroke();
+        // Legs
+        guideCtx.beginPath();
+        guideCtx.roundRect(cx - r * 0.4, cy + r * 0.72, r * 0.3, r * 0.46, 10);
+        guideCtx.roundRect(cx + r * 0.32, cy + r * 0.72, r * 0.3, r * 0.46, 10);
+        guideCtx.stroke();
+      } else if (state.template === 'rabbit') {
+        // Round face
+        guideCtx.beginPath();
+        guideCtx.arc(cx, cy + r * 0.22, r * 0.85, 0, Math.PI * 2);
+        guideCtx.stroke();
+        // Tall ears
+        guideCtx.beginPath();
+        guideCtx.ellipse(cx - r * 0.38, cy - r * 0.92, r * 0.24, r * 0.65, -0.14, 0, Math.PI * 2);
+        guideCtx.stroke();
+        guideCtx.beginPath();
+        guideCtx.ellipse(cx + r * 0.38, cy - r * 0.92, r * 0.24, r * 0.65, 0.14, 0, Math.PI * 2);
+        guideCtx.stroke();
+        // Cute nose
+        guideCtx.beginPath();
+        guideCtx.arc(cx, cy + r * 0.32, r * 0.12, 0, Math.PI * 2);
+        guideCtx.stroke();
+      } else if (state.template === 'elephant') {
+        // Big ears
+        guideCtx.beginPath();
+        guideCtx.ellipse(cx - r * 0.98, cy - r * 0.05, r * 0.56, r * 0.78, -0.15, 0, Math.PI * 2);
+        guideCtx.stroke();
+        guideCtx.beginPath();
+        guideCtx.ellipse(cx + r * 0.98, cy - r * 0.05, r * 0.56, r * 0.78, 0.15, 0, Math.PI * 2);
+        guideCtx.stroke();
+        // Head
+        guideCtx.beginPath();
+        guideCtx.arc(cx, cy - r * 0.05, r * 0.76, 0, Math.PI * 2);
+        guideCtx.stroke();
+        // Curving trunk
+        guideCtx.beginPath();
+        guideCtx.moveTo(cx - r * 0.16, cy + r * 0.32);
+        guideCtx.quadraticCurveTo(cx - r * 0.1, cy + r * 1.15, cx + r * 0.42, cy + r * 0.95);
+        guideCtx.moveTo(cx + r * 0.16, cy + r * 0.32);
+        guideCtx.quadraticCurveTo(cx + r * 0.22, cy + r * 0.85, cx + r * 0.48, cy + r * 0.76);
+        guideCtx.stroke();
+      }
+      guideCtx.restore();
+    }
+
+    function pushDrawHistory() {
+      try {
+        if (state.history.length >= 16) state.history.shift();
+        state.history.push(drawCanvas.toDataURL('image/png'));
+      } catch { /* ignore */ }
+    }
+
+    function getCanvasPoint(e) {
+      const rect = drawCanvas.getBoundingClientRect();
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      };
+    }
+
+    drawCanvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      ensureAudio();
+      drawCanvas.setPointerCapture(e.pointerId);
+      pushDrawHistory();
+      isDrawing = true;
+      lastPt = getCanvasPoint(e);
+      state.hasDrawn = true;
+      document.getElementById('canvas-hint').style.opacity = '0';
+
+      drawCtx.save();
+      if (state.isEraser) {
+        drawCtx.globalCompositeOperation = 'destination-out';
+        drawCtx.lineWidth = state.brushSize * 2.4;
+      } else {
+        drawCtx.globalCompositeOperation = 'source-over';
+        drawCtx.strokeStyle = state.brushColor;
+        drawCtx.fillStyle = state.brushColor;
+        drawCtx.lineWidth = state.brushSize;
+      }
+      drawCtx.beginPath();
+      drawCtx.arc(lastPt.x, lastPt.y, drawCtx.lineWidth / 2, 0, Math.PI * 2);
+      drawCtx.fill();
+      drawCtx.restore();
+    });
+
+    drawCanvas.addEventListener('pointermove', (e) => {
+      if (!isDrawing || !lastPt) return;
+      e.preventDefault();
+      const pt = getCanvasPoint(e);
+      drawCtx.save();
+      if (state.isEraser) {
+        drawCtx.globalCompositeOperation = 'destination-out';
+        drawCtx.lineWidth = state.brushSize * 2.4;
+      } else {
+        drawCtx.globalCompositeOperation = 'source-over';
+        drawCtx.strokeStyle = state.brushColor;
+        drawCtx.lineWidth = state.brushSize;
+      }
+      drawCtx.beginPath();
+      drawCtx.moveTo(lastPt.x, lastPt.y);
+      drawCtx.lineTo(pt.x, pt.y);
+      drawCtx.stroke();
+      drawCtx.restore();
+      lastPt = pt;
+    });
+
+    const endStroke = () => {
+      isDrawing = false;
+      lastPt = null;
+    };
+    drawCanvas.addEventListener('pointerup', endStroke);
+    drawCanvas.addEventListener('pointercancel', endStroke);
+
+    function undoCanvas() {
+      if (!state.history.length) {
+        showToast('已經係最開頭喇');
+        return;
+      }
+      const prev = state.history.pop();
+      const rect = drawCanvas.getBoundingClientRect();
+      drawCtx.clearRect(0, 0, rect.width, rect.height);
+      const img = new Image();
+      img.onload = () => drawCtx.drawImage(img, 0, 0, rect.width, rect.height);
+      img.src = prev;
+      playPopSfx();
+    }
+
+    function clearDrawCanvas() {
+      pushDrawHistory();
+      const rect = drawCanvas.getBoundingClientRect();
+      drawCtx.clearRect(0, 0, rect.width, rect.height);
+      state.hasDrawn = false;
+      document.getElementById('canvas-hint').style.opacity = '1';
+      playPopSfx();
+    }
+
+    /* ==================== 8. AI SMART CROP & BRING TO LIFE ==================== */
+    function extractCroppedAnimalPng() {
+      const w = drawCanvas.width;
+      const h = drawCanvas.height;
+      const imgData = drawCtx.getImageData(0, 0, w, h).data;
+
+      let minX = w, minY = h, maxX = 0, maxY = 0, found = false;
+      const step = 2;
+      for (let y = 0; y < h; y += step) {
+        for (let x = 0; x < w; x += step) {
+          const alpha = imgData[(y * w + x) * 4 + 3];
+          if (alpha > 18) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+            found = true;
+          }
+        }
+      }
+      if (!found) return null;
+
+      const pad = 16;
+      minX = Math.max(0, minX - pad);
+      minY = Math.max(0, minY - pad);
+      maxX = Math.min(w, maxX + pad);
+      maxY = Math.min(h, maxY + pad);
+
+      const cw = Math.max(1, maxX - minX);
+      const ch = Math.max(1, maxY - minY);
+
+      // Resize cleanly to <= 320px transparent PNG (keeps Firestore payload ~20-60KB, super fast!)
+      const maxDim = 300;
+      const scale = Math.min(1, maxDim / Math.max(cw, ch));
+      const outW = Math.max(40, Math.round(cw * scale));
+      const outH = Math.max(40, Math.round(ch * scale));
+
+      const out = document.createElement('canvas');
+      out.width = outW;
+      out.height = outH;
+      const octx = out.getContext('2d');
+      octx.drawImage(drawCanvas, minX, minY, cw, ch, 0, 0, outW, outH);
+      return out.toDataURL('image/png');
+    }
+
+    function triggerMagicAlive() {
+      if (state.sendingLock) return;
+      const cropped = extractCroppedAnimalPng();
+      if (!cropped) {
+        showToast('🖍️ 先畫一隻小動物，再按魔法變活！');
+        playPopSfx();
+        return;
+      }
+
+      state.sendingLock = true;
+      const btn = document.getElementById('btn-magic-alive');
+      btn.disabled = true;
+
+      // Play AI scanning beam
+      const beam = document.getElementById('scan-beam');
+      beam.classList.remove('scanning');
+      void beam.offsetWidth;
+      beam.classList.add('scanning');
+      playMagicWandSfx();
+
+      setTimeout(() => {
+        beam.classList.remove('scanning');
+        state.capturedDataUrl = cropped;
+        openMagicPreview();
+        state.sendingLock = false;
+        btn.disabled = false;
+      }, 1150);
+    }
+
+    function openMagicPreview() {
+      const img = document.getElementById('magic-preview-img');
+      const wrap = document.getElementById('magic-creature-wrap');
+      const eyes = document.getElementById('magic-preview-eyes');
+
+      img.src = state.capturedDataUrl;
+      wrap.className = `magic-creature-wrap motion-${state.motion}`;
+      eyes.classList.toggle('hidden', !state.showEyes);
+      document.getElementById('btn-toggle-eyes').textContent = state.showEyes ? '👀 魔法大眼睛：開' : '👀 魔法大眼睛：關';
+
+      document.getElementById('overlay-magic').classList.remove('hidden');
+      playCheerSfx();
+      speakCantonese('嘩！你的小動物變活喇！');
+      spawnParticles(window.innerWidth / 2, window.innerHeight / 2, ['✨', '🌟', '💖', '🎉'], 12);
+    }
+
+    async function sendAnimalToBigTV() {
+      if (!state.capturedDataUrl || state.sendingLock) return;
+      state.sendingLock = true;
+      const btn = document.getElementById('btn-magic-send');
+      btn.disabled = true;
+      btn.textContent = '🚀 傳送緊去大電視...';
+
+      const slotId = `kid_${state.kidIndex + 1}`;
+      const label = `${KID_EMOJIS[state.kidIndex]} ${state.kidIndex + 1}號`;
+      const record = {
+        slotId,
+        label,
+        imageData: state.capturedDataUrl,
+        motion: state.motion,
+        showEyes: state.showEyes,
+        updatedAt: Date.now()
+      };
+
+      try {
+        const res = await publishAnimal(record);
+        playMagicWandSfx();
+        if (res && res.cloudSynced) {
+          showToast(`🎉 ${label} 嘅小動物已經飛咗上大電視（房間 ${state.roomId}）！`);
+        } else {
+          showToast(`⚠️ 目前未連雲端（只存喺本機），另一部電腦睇唔到`);
+        }
+        document.getElementById('overlay-magic').classList.add('hidden');
+        closeCameraBooth();
+      } catch (err) {
+        if (err && err.code === 'permission-denied') {
+          showToast('🔴 傳送被拒 (403)！請老師到 Firebase 安全規則按「發布」');
+        } else {
+          showToast(`⚠️ 雲端傳送失敗（${err ? err.message : '網絡異常'}），已先保存本機`);
+        }
+      } finally {
+        state.sendingLock = false;
+        btn.disabled = false;
+        btn.textContent = '🚀 送上大電視！';
+      }
+    }
+
+    /* ==================== 8B. IPAD CAMERA AR PHOTO BOOTH ==================== */
+    function playShutterSfx() {
+      playTone(1200, 0.04, 'square', 0.09, 0);
+      playTone(880, 0.09, 'sine', 0.14, 0.04);
+      playTone(1320, 0.14, 'triangle', 0.12, 0.1);
+    }
+
+    function updateCamAnimalTransform() {
+      const el = document.getElementById('cam-animal-drag');
+      el.style.left = `${(state.camPosX * 100).toFixed(2)}%`;
+      el.style.top = `${(state.camPosY * 100).toFixed(2)}%`;
+      el.style.transform = `translate(-50%, -50%) scale(${state.camScale.toFixed(2)})`;
+    }
+
+    function stopCameraStream() {
+      if (state.camStream) {
+        state.camStream.getTracks().forEach((t) => {
+          try { t.stop(); } catch { /* ignore */ }
+        });
+        state.camStream = null;
+      }
+      state.camReady = false;
+      const video = document.getElementById('cam-video');
+      if (video) video.srcObject = null;
+    }
+
+    async function startCameraStream() {
+      stopCameraStream();
+      const video = document.getElementById('cam-video');
+      const fallbackBanner = document.getElementById('cam-fallback-banner');
+      video.classList.toggle('mirrored', state.camFacing === 'user');
+      fallbackBanner.classList.add('hidden');
+      video.classList.remove('hidden');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        video.classList.add('hidden');
+        fallbackBanner.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: state.camFacing }, width: { ideal: 1280 }, height: { ideal: 960 } },
+          audio: false
+        });
+        state.camStream = stream;
+        video.srcObject = stream;
+        await video.play().catch(() => {});
+        state.camReady = true;
+      } catch {
+        video.classList.add('hidden');
+        fallbackBanner.classList.remove('hidden');
+        showToast('ℹ️ 未開啟鏡頭，已切換夢幻背景合照模式');
+      }
+    }
+
+    async function openCameraBooth() {
+      if (!state.capturedDataUrl) {
+        showToast('🖍️ 先畫一隻小動物再合照！');
+        return;
+      }
+      document.getElementById('cam-animal-img').src = state.capturedDataUrl;
+      document.getElementById('cam-animal-motion').className = `magic-creature-wrap motion-${state.motion}`;
+      document.getElementById('cam-animal-eyes').classList.toggle('hidden', !state.showEyes);
+      document.getElementById('cam-result-wrap').classList.add('hidden');
+      document.getElementById('cam-live-controls').classList.remove('hidden');
+      document.getElementById('cam-result-controls').classList.add('hidden');
+      document.getElementById('cam-hint').textContent = '👆 用手指拖拉小動物放喺膊頭或手心，再撳「影相！」';
+
+      state.camScale = 1;
+      state.camPosX = 0.72;
+      state.camPosY = 0.56;
+      state.camBgImg = null;
+      const bgPhotoEl = document.getElementById('cam-bg-photo');
+      if (bgPhotoEl) {
+        bgPhotoEl.classList.add('hidden');
+        bgPhotoEl.removeAttribute('src');
+      }
+      updateCamAnimalTransform();
+
+      document.getElementById('overlay-camera').classList.remove('hidden');
+      await startCameraStream();
+    }
+
+    function closeCameraBooth() {
+      stopCameraStream();
+      document.getElementById('overlay-camera').classList.add('hidden');
+    }
+
+    function captureCameraPhoto() {
+      const viewport = document.getElementById('cam-viewport');
+      const video = document.getElementById('cam-video');
+      const animalImg = document.getElementById('cam-animal-img');
+      const vRect = viewport.getBoundingClientRect();
+
+      const outW = 1200;
+      const outH = Math.round(outW * (vRect.height / Math.max(1, vRect.width)));
+      const canvas = document.createElement('canvas');
+      canvas.width = outW;
+      canvas.height = outH;
+      const ctx = canvas.getContext('2d');
+
+      // 1. Draw live camera frame (object-fit: cover) or dreamy gradient fallback
+      if (state.camReady && video.videoWidth > 0 && video.videoHeight > 0) {
+        const vw = video.videoWidth;
+        const vh = video.videoHeight;
+        const vRatio = vw / vh;
+        const cRatio = outW / outH;
+        let sx = 0, sy = 0, sw = vw, sh = vh;
+        if (vRatio > cRatio) {
+          sw = vh * cRatio;
+          sx = (vw - sw) / 2;
+        } else {
+          sh = vw / cRatio;
+          sy = (vh - sh) / 2;
+        }
+        ctx.save();
+        if (state.camFacing === 'user') {
+          ctx.translate(outW, 0);
+          ctx.scale(-1, 1);
+        }
+        ctx.drawImage(video, sx, sy, sw, sh, 0, 0, outW, outH);
+        ctx.restore();
+      } else if (state.camBgImg && state.camBgImg.naturalWidth > 0 && state.camBgImg.naturalHeight > 0) {
+        const iw = state.camBgImg.naturalWidth;
+        const ih = state.camBgImg.naturalHeight;
+        const iRatio = iw / ih;
+        const cRatio = outW / outH;
+        let sx = 0, sy = 0, sw = iw, sh = ih;
+        if (iRatio > cRatio) {
+          sw = ih * cRatio;
+          sx = (iw - sw) / 2;
+        } else {
+          sh = iw / cRatio;
+          sy = (ih - sh) / 2;
+        }
+        ctx.drawImage(state.camBgImg, sx, sy, sw, sh, 0, 0, outW, outH);
+      } else {
+        const grad = ctx.createLinearGradient(0, 0, outW, outH);
+        grad.addColorStop(0, '#bae6fd');
+        grad.addColorStop(0.55, '#fbcfe8');
+        grad.addColorStop(1, '#fef08a');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, outW, outH);
+      }
+
+      // 2. Draw child's animal at exact dragged position & size
+      const ratio = outW / Math.max(1, vRect.width);
+      const cx = state.camPosX * outW;
+      const cy = state.camPosY * outH;
+      const baseBox = animalImg.clientWidth * state.camScale * ratio;
+
+      if (animalImg.naturalWidth > 0 && animalImg.naturalHeight > 0) {
+        const fit = Math.min(baseBox / animalImg.naturalWidth, baseBox / animalImg.naturalHeight);
+        const dw = animalImg.naturalWidth * fit;
+        const dh = animalImg.naturalHeight * fit;
+
+        ctx.save();
+        ctx.shadowColor = 'rgba(0,0,0,0.28)';
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 8;
+        ctx.drawImage(animalImg, cx - dw / 2, cy - dh / 2, dw, dh);
+        ctx.restore();
+
+        // 3. Draw blinking cartoon eyes if enabled
+        if (state.showEyes) {
+          const eyeR = Math.max(12, Math.min(28, dw * 0.085));
+          const eyeY = cy - dh * 0.2;
+          const eyeGap = eyeR * 1.45;
+          [-eyeGap, eyeGap].forEach((dx) => {
+            ctx.beginPath();
+            ctx.arc(cx + dx, eyeY, eyeR, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.lineWidth = Math.max(3, eyeR * 0.16);
+            ctx.strokeStyle = '#2d2640';
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(cx + dx, eyeY, eyeR * 0.45, 0, Math.PI * 2);
+            ctx.fillStyle = '#2d2640';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(cx + dx - eyeR * 0.15, eyeY - eyeR * 0.15, eyeR * 0.16, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+          });
+        }
+      }
+
+      // 4. Cute celebratory corner stamp
+      const kidLabel = `${KID_EMOJIS[state.kidIndex]} ${state.kidIndex + 1}號`;
+      const stampText = `✨ AI 魔法動物畫室 • ${kidLabel}`;
+      ctx.save();
+      ctx.font = 'bold 28px "PingFang HK", "Noto Sans TC", sans-serif';
+      const tw = ctx.measureText(stampText).width;
+      const bx = 28, by = outH - 76, bw = tw + 44, bh = 52;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, bh, 26);
+      ctx.fill();
+      ctx.fillStyle = '#2d2640';
+      ctx.fillText(stampText, bx + 22, by + 36);
+      ctx.restore();
+
+      // Flash + SFX + Preview
+      const flash = document.getElementById('cam-flash');
+      flash.classList.add('flashing');
+      requestAnimationFrame(() => setTimeout(() => flash.classList.remove('flashing'), 80));
+      playShutterSfx();
+      spawnParticles(window.innerWidth / 2, window.innerHeight / 2, ['📸', '✨', '💖', '⭐'], 12);
+
+      state.camPhotoUrl = canvas.toDataURL('image/png');
+      document.getElementById('cam-result-img').src = state.camPhotoUrl;
+      document.getElementById('cam-result-wrap').classList.remove('hidden');
+      document.getElementById('cam-live-controls').classList.add('hidden');
+      document.getElementById('cam-result-controls').classList.remove('hidden');
+      document.getElementById('cam-hint').textContent = '🎉 合照影好喇！按「儲存相片」或長按圖片儲存至 iPad 相簿';
+      speakCantonese('影得好好睇呀！');
+    }
+
+    function downloadCapturedPhoto() {
+      if (!state.camPhotoUrl) return;
+      const a = document.createElement('a');
+      a.href = state.camPhotoUrl;
+      a.download = `K3魔法動物合照_${state.kidIndex + 1}號.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('💾 已儲存合照！（iPad 亦可長按相片加入相簿）');
+      playPopSfx();
+    }
+
+    /* ==================== 9. BIG TV ANIMATED STAGE (60FPS GPU TRANSFORM) ==================== */
+    function applyAnimalsSnapshot(nextMap, allowCelebrate = false) {
+      const prevIds = new Set(Object.keys(state.animalsMap));
+      const prevTimes = {};
+      Object.entries(state.animalsMap).forEach(([k, v]) => { prevTimes[k] = v.updatedAt || 0; });
+
+      // Full rebuild so clearing works immediately
+      state.animalsMap = { ...nextMap };
+      const world = document.getElementById('tv-world');
+      const keys = Object.keys(state.animalsMap);
+
+      document.getElementById('tv-count-label').textContent = `${keys.length} 隻動物`;
+      document.getElementById('tv-empty-state').classList.toggle('hidden', keys.length > 0);
+
+      // Remove actors no longer present
+      Object.keys(state.actors).forEach((id) => {
+        if (!state.animalsMap[id]) {
+          state.actors[id].el.remove();
+          delete state.actors[id];
+        }
+      });
+
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      let newestRecord = null;
+
+      keys.forEach((id, idx) => {
+        const rec = state.animalsMap[id];
+        const isBrandNew = !prevIds.has(id) || (rec.updatedAt || 0) > (prevTimes[id] || 0);
+
+        if (!state.actors[id]) {
+          const el = document.createElement('div');
+          el.className = 'tv-animal-actor';
+          el.innerHTML = `
+            <div class="tv-animal-body motion-${rec.motion || 'hop'}">
+              <img alt="${rec.label || '小動物'}" />
+              <div class="magic-eyes ${rec.showEyes === false ? 'hidden' : ''}">
+                <div class="googly-eye" style="width:20px;height:20px;"><div class="googly-pupil" style="width:9px;height:9px;"></div></div>
+                <div class="googly-eye" style="width:20px;height:20px;"><div class="googly-pupil" style="width:9px;height:9px;"></div></div>
+              </div>
+            </div>
+            <div class="tv-animal-tag"></div>
+          `;
+          el.addEventListener('click', () => openSpotlight(id));
+          world.appendChild(el);
+
+          const col = idx % 5;
+          const row = Math.floor(idx / 5) % 3;
+          state.actors[id] = {
+            x: Math.max(80, Math.min(vw - 220, 120 + col * ((vw - 300) / 4) + (Math.random() - 0.5) * 60)),
+            y: Math.max(110, Math.min(vh - 220, 170 + row * ((vh - 360) / 2.5) + (Math.random() - 0.5) * 50)),
+            vx: (Math.random() > 0.5 ? 1 : -1) * (35 + Math.random() * 35),
+            vy: (Math.random() > 0.5 ? 1 : -1) * (15 + Math.random() * 20),
+            phase: Math.random() * Math.PI * 2,
+            el
+          };
+        }
+
+        const actor = state.actors[id];
+        const imgEl = actor.el.querySelector('img');
+        const bodyEl = actor.el.querySelector('.tv-animal-body');
+        const eyesEl = actor.el.querySelector('.magic-eyes');
+        const tagEl = actor.el.querySelector('.tv-animal-tag');
+
+        if (imgEl.src !== rec.imageData) imgEl.src = rec.imageData;
+        bodyEl.className = `tv-animal-body motion-${rec.motion || 'hop'}`;
+        eyesEl.classList.toggle('hidden', rec.showEyes === false);
+        tagEl.textContent = rec.label || id;
+
+        if (allowCelebrate && isBrandNew && (rec.updatedAt || 0) > state.tvBootTs) {
+          newestRecord = rec;
+        }
+      });
+
+      if (newestRecord) {
+        playCheerSfx();
+        spawnParticles(vw / 2, vh / 2, ['✨', '🎉', '💖', '⭐'], 14);
+        showToast(`🌟 ${newestRecord.label} 嘅小動物新鮮變活登場！`);
+      }
+    }
+
+    function startTvAnimationLoop() {
+      stopTvAnimationLoop();
+      state.lastFrameTs = performance.now();
+
+      const tick = (now) => {
+        const dt = Math.min(0.05, (now - state.lastFrameTs) / 1000);
+        state.lastFrameTs = now;
+
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const padX = 24;
+        const maxX = Math.max(120, vw - 190);
+        const minY = 92;
+        const maxY = Math.max(200, vh - 210);
+
+        Object.entries(state.actors).forEach(([id, a]) => {
+          const rec = state.animalsMap[id];
+          const motion = rec ? rec.motion : 'hop';
+
+          const speedMult = motion === 'fly' ? 1.35 : motion === 'swim' ? 1.1 : motion === 'dance' ? 0.55 : 0.9;
+          a.x += a.vx * speedMult * dt;
+          a.y += a.vy * speedMult * dt;
+
+          if (a.x < padX) { a.x = padX; a.vx = Math.abs(a.vx); }
+          if (a.x > maxX) { a.x = maxX; a.vx = -Math.abs(a.vx); }
+          if (a.y < minY) { a.y = minY; a.vy = Math.abs(a.vy); }
+          if (a.y > maxY) { a.y = maxY; a.vy = -Math.abs(a.vy); }
+
+          const flipX = a.vx < 0 ? -1 : 1;
+          a.el.style.transform = `translate3d(${a.x.toFixed(1)}px, ${a.y.toFixed(1)}px, 0)`;
+          const imgEl = a.el.querySelector('img');
+          if (imgEl) imgEl.style.transform = `scaleX(${flipX})`;
+        });
+
+        state.rafId = requestAnimationFrame(tick);
+      };
+
+      state.rafId = requestAnimationFrame(tick);
+    }
+
+    function stopTvAnimationLoop() {
+      if (state.rafId) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+    }
+
+    function openSpotlight(slotId) {
+      const rec = state.animalsMap[slotId];
+      if (!rec) return;
+      document.getElementById('spotlight-name').textContent = `🌟 ${rec.label} 嘅魔法小動物！`;
+      document.getElementById('spotlight-img').src = rec.imageData;
+      document.getElementById('spotlight-wrap').className = `magic-creature-wrap motion-${rec.motion || 'dance'}`;
+      document.getElementById('spotlight-eyes').classList.toggle('hidden', rec.showEyes === false);
+      document.getElementById('tv-spotlight').classList.remove('hidden');
+      playCheerSfx();
+      spawnParticles(window.innerWidth / 2, window.innerHeight / 2, ['⭐', '💖', '✨', '🎉'], 14);
+    }
+
+    function closeSpotlight() {
+      document.getElementById('tv-spotlight').classList.add('hidden');
+    }
+
+    /* ==================== 10. DELTA-TIME 30-MIN WORKSHOP TIMER ==================== */
+    function formatTimeMs(ms) {
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function renderTimer() {
+      const pill = document.getElementById('btn-tv-timer');
+      document.getElementById('tv-timer-text').textContent = formatTimeMs(state.timerRemainingMs);
+      pill.classList.toggle('timer-running', state.timerRunning && state.timerRemainingMs > 5 * 60 * 1000);
+      pill.classList.toggle('timer-warning', state.timerRemainingMs <= 5 * 60 * 1000);
+    }
+
+    function toggleWorkshopTimer() {
+      ensureAudio();
+      if (state.timerRunning) {
+        state.timerRunning = false;
+        if (state.timerRaf) cancelAnimationFrame(state.timerRaf);
+        renderTimer();
+        return;
+      }
+      if (state.timerRemainingMs <= 0) state.timerRemainingMs = state.timerDurationMs;
+      state.timerRunning = true;
+      state.timerLastPerf = performance.now();
+      renderTimer();
+
+      const step = (now) => {
+        if (!state.timerRunning) return;
+        const delta = now - state.timerLastPerf;
+        state.timerLastPerf = now;
+        state.timerRemainingMs = Math.max(0, state.timerRemainingMs - delta);
+        renderTimer();
+        if (state.timerRemainingMs <= 0) {
+          state.timerRunning = false;
+          playCheerSfx();
+          showToast('⏰ 30 分鐘活動時間到喇！');
+          return;
+        }
+        state.timerRaf = requestAnimationFrame(step);
+      };
+      state.timerRaf = requestAnimationFrame(step);
+    }
+
+    function resetWorkshopTimer() {
+      state.timerRunning = false;
+      if (state.timerRaf) cancelAnimationFrame(state.timerRaf);
+      state.timerRemainingMs = state.timerDurationMs;
+      renderTimer();
+      showToast('⏱️ 已重設為 30:00');
+    }
+
+    /* ==================== 11. DEMO HAND-DRAWN ANIMALS GENERATOR ==================== */
+    function makeDemoAnimalPng(kind) {
+      const c = document.createElement('canvas');
+      c.width = 240;
+      c.height = 240;
+      const ctx = c.getContext('2d');
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      if (kind === 'cat') {
+        ctx.fillStyle = '#ffb703';
+        ctx.strokeStyle = '#9a3412';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.arc(120, 130, 72, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        // Ears
+        ctx.beginPath();
+        ctx.moveTo(64, 92); ctx.lineTo(74, 34); ctx.lineTo(106, 66); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(176, 92); ctx.lineTo(166, 34); ctx.lineTo(134, 66); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        // Smile
+        ctx.beginPath();
+        ctx.arc(120, 146, 18, 0.1 * Math.PI, 0.9 * Math.PI);
+        ctx.stroke();
+      } else if (kind === 'fish') {
+        ctx.fillStyle = '#38bdf8';
+        ctx.strokeStyle = '#0369a1';
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.ellipse(105, 120, 72, 48, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ff5c8a';
+        ctx.beginPath();
+        ctx.moveTo(174, 120); ctx.lineTo(222, 76); ctx.lineTo(222, 164); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      } else {
+        ctx.fillStyle = '#f472b6';
+        ctx.strokeStyle = '#9d174d';
+        ctx.lineWidth = 9;
+        [[-52, -26, 46, 34], [52, -26, 46, 34], [-42, 34, 36, 26], [42, 34, 36, 26]].forEach(([dx, dy, rx, ry]) => {
+          ctx.beginPath();
+          ctx.ellipse(120 + dx, 120 + dy, rx, ry, 0, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+        });
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.ellipse(120, 120, 14, 58, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+      }
+      return c.toDataURL('image/png');
+    }
+
+    async function generateDemoAnimals() {
+      const demos = [
+        { slotId: 'demo_1', label: '🐱 示範小貓', imageData: makeDemoAnimalPng('cat'), motion: 'hop', showEyes: true, updatedAt: Date.now() },
+        { slotId: 'demo_2', label: '🐟 示範小魚', imageData: makeDemoAnimalPng('fish'), motion: 'swim', showEyes: true, updatedAt: Date.now() + 1 },
+        { slotId: 'demo_3', label: '🦋 示範蝴蝶', imageData: makeDemoAnimalPng('butterfly'), motion: 'fly', showEyes: true, updatedAt: Date.now() + 2 }
+      ];
+      for (const d of demos) {
+        await publishAnimal(d);
+      }
+      if (state.view === 'tv') {
+        await fetchTvCloudOnce(true);
+      }
+      showToast('🐾 已加入 3 隻可愛測試動物！');
+    }
+
+    /* ==================== 12. EVENT WIRING ==================== */
+    function buildKidPicker() {
+      const grid = document.getElementById('kid-picker-grid');
+      grid.innerHTML = '';
+      KID_EMOJIS.forEach((em, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `kid-chip ${idx === state.kidIndex ? 'active' : ''}`;
+        btn.innerHTML = `<span style="font-size:26px;">${em}</span><span>${idx + 1}號</span>`;
+        btn.addEventListener('click', () => {
+          state.kidIndex = idx;
+          document.getElementById('kid-badge-display').textContent = `${em} ${idx + 1}號`;
+          document.getElementById('modal-kid-picker').classList.add('hidden');
+          buildKidPicker();
+          playPopSfx();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    // Home navigation
+    document.getElementById('btn-enter-draw').addEventListener('click', () => { ensureAudio(); switchView('draw'); });
+    document.getElementById('btn-enter-tv').addEventListener('click', () => { ensureAudio(); switchView('tv'); });
+    document.getElementById('btn-draw-home').addEventListener('click', () => switchView('home'));
+    document.getElementById('btn-tv-home').addEventListener('click', () => switchView('home'));
+
+    // Kid picker
+    document.getElementById('btn-pick-kid').addEventListener('click', () => {
+      buildKidPicker();
+      document.getElementById('modal-kid-picker').classList.remove('hidden');
+    });
+    document.getElementById('btn-close-kid-picker').addEventListener('click', () => {
+      document.getElementById('modal-kid-picker').classList.add('hidden');
+    });
+
+    // Sound toggle
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      const icon = state.soundOn ? '🔊' : '🔇';
+      document.getElementById('btn-draw-sound').textContent = icon;
+      document.getElementById('btn-tv-sound').textContent = icon;
+      showToast(state.soundOn ? '🔊 音效已開啟' : '🔇 已靜音');
+    }
+    document.getElementById('btn-draw-sound').addEventListener('click', toggleSound);
+    document.getElementById('btn-tv-sound').addEventListener('click', toggleSound);
+    document.getElementById('btn-tv-bgm').addEventListener('click', toggleBgm);
+
+    // Templates & Motions
+    document.querySelectorAll('[data-template]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-template]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.template = btn.dataset.template;
+        renderGuideTemplate();
+        playPopSfx();
+      });
+    });
+
+    document.querySelectorAll('[data-motion]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-motion]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.motion = btn.dataset.motion;
+        playPopSfx();
+      });
+    });
+
+    // Colors & Brush tools
+    document.querySelectorAll('.color-dot').forEach((dot) => {
+      dot.addEventListener('click', () => {
+        document.querySelectorAll('.color-dot').forEach((d) => d.classList.remove('active'));
+        dot.classList.add('active');
+        state.brushColor = dot.dataset.color;
+        state.isEraser = false;
+        document.getElementById('btn-eraser').classList.remove('active');
+        playPopSfx();
+      });
+    });
+
+    document.getElementById('btn-size-md').addEventListener('click', () => {
+      state.brushSize = 12;
+      state.isEraser = false;
+      document.getElementById('btn-size-md').classList.add('active');
+      document.getElementById('btn-size-lg').classList.remove('active');
+      document.getElementById('btn-eraser').classList.remove('active');
+    });
+
+    document.getElementById('btn-size-lg').addEventListener('click', () => {
+      state.brushSize = 24;
+      state.isEraser = false;
+      document.getElementById('btn-size-lg').classList.add('active');
+      document.getElementById('btn-size-md').classList.remove('active');
+      document.getElementById('btn-eraser').classList.remove('active');
+    });
+
+    document.getElementById('btn-eraser').addEventListener('click', () => {
+      state.isEraser = !state.isEraser;
+      document.getElementById('btn-eraser').classList.toggle('active', state.isEraser);
+    });
+
+    document.getElementById('btn-undo').addEventListener('click', undoCanvas);
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      openConfirm('🗑️ 清除畫紙？', '確定要清空而家幅畫，重新畫一隻嗎？', () => {
+        clearDrawCanvas();
+        closeConfirm();
+      });
+    });
+
+    // Magic Alive Flow
+    document.getElementById('btn-magic-alive').addEventListener('click', triggerMagicAlive);
+    document.getElementById('btn-toggle-eyes').addEventListener('click', () => {
+      state.showEyes = !state.showEyes;
+      document.getElementById('magic-preview-eyes').classList.toggle('hidden', !state.showEyes);
+      document.getElementById('btn-toggle-eyes').textContent = state.showEyes ? '👀 魔法大眼睛：開' : '👀 魔法大眼睛：關';
+      playPopSfx();
+    });
+
+    const pokeAnimal = (e) => {
+      playPopSfx();
+      const x = e.clientX || window.innerWidth / 2;
+      const y = e.clientY || window.innerHeight / 2;
+      spawnParticles(x, y, ['💖', '✨', '⭐', '🎵'], 8);
+    };
+    document.getElementById('magic-preview-box').addEventListener('click', pokeAnimal);
+    document.getElementById('btn-magic-poke').addEventListener('click', pokeAnimal);
+    document.getElementById('btn-magic-back').addEventListener('click', () => {
+      document.getElementById('overlay-magic').classList.add('hidden');
+    });
+    document.getElementById('btn-magic-send').addEventListener('click', sendAnimalToBigTV);
+    document.getElementById('btn-magic-camera').addEventListener('click', openCameraBooth);
+    const triggerNativeCamera = () => {
+      const inp = document.getElementById('input-cam-native');
+      if (inp) {
+        inp.value = '';
+        inp.click();
+      }
+    };
+    document.getElementById('btn-cam-native').addEventListener('click', triggerNativeCamera);
+    document.getElementById('btn-cam-banner-pick').addEventListener('click', triggerNativeCamera);
+    document.getElementById('input-cam-native').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          state.camBgImg = img;
+          const bgEl = document.getElementById('cam-bg-photo');
+          bgEl.src = reader.result;
+          bgEl.classList.remove('hidden');
+          document.getElementById('cam-fallback-banner').classList.add('hidden');
+          document.getElementById('cam-result-wrap').classList.add('hidden');
+          document.getElementById('cam-live-controls').classList.remove('hidden');
+          document.getElementById('cam-result-controls').classList.add('hidden');
+          document.getElementById('cam-hint').textContent = '👆 拖拉小動物放喺相片入面，再撳「📸 影相！」合成合照';
+          showToast('📸 背景相已載入！調好小動物位置再撳「影相！」');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('btn-cam-close').addEventListener('click', closeCameraBooth);
+    document.getElementById('btn-cam-flip').addEventListener('click', async () => {
+      state.camFacing = state.camFacing === 'user' ? 'environment' : 'user';
+      playPopSfx();
+      await startCameraStream();
+    });
+    document.getElementById('btn-cam-smaller').addEventListener('click', () => {
+      state.camScale = Math.max(0.45, state.camScale - 0.15);
+      updateCamAnimalTransform();
+      playPopSfx();
+    });
+    document.getElementById('btn-cam-bigger').addEventListener('click', () => {
+      state.camScale = Math.min(2.1, state.camScale + 0.15);
+      updateCamAnimalTransform();
+      playPopSfx();
+    });
+    document.getElementById('btn-cam-shutter').addEventListener('click', captureCameraPhoto);
+    document.getElementById('btn-cam-retake').addEventListener('click', () => {
+      document.getElementById('cam-result-wrap').classList.add('hidden');
+      document.getElementById('cam-live-controls').classList.remove('hidden');
+      document.getElementById('cam-result-controls').classList.add('hidden');
+      document.getElementById('cam-hint').textContent = '👆 用手指拖拉小動物放喺膊頭或手心，再撳「影相！」';
+      playPopSfx();
+    });
+    document.getElementById('btn-cam-save').addEventListener('click', downloadCapturedPhoto);
+
+    // Drag animal smoothly inside camera viewport
+    (() => {
+      const dragEl = document.getElementById('cam-animal-drag');
+      const vp = document.getElementById('cam-viewport');
+      let dragging = false;
+      let ptrId = null;
+
+      dragEl.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        dragging = true;
+        ptrId = e.pointerId;
+        dragEl.setPointerCapture(ptrId);
+      });
+      dragEl.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        e.preventDefault();
+        const r = vp.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        state.camPosX = Math.max(0.1, Math.min(0.9, (e.clientX - r.left) / r.width));
+        state.camPosY = Math.max(0.12, Math.min(0.88, (e.clientY - r.top) / r.height));
+        updateCamAnimalTransform();
+      });
+      const endDrag = () => { dragging = false; ptrId = null; };
+      dragEl.addEventListener('pointerup', endDrag);
+      dragEl.addEventListener('pointercancel', endDrag);
+    })();
+
+    // TV Controls
+    document.querySelectorAll('[data-scene]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-scene]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.scene = btn.dataset.scene;
+        const sceneEl = document.getElementById('tv-scene');
+        sceneEl.className = `tv-scene ${state.scene}`;
+        const hills = document.getElementById('svg-hills');
+        const hills2 = document.getElementById('svg-hills-2');
+        const sun = document.getElementById('svg-sun');
+        if (state.scene === 'ocean') {
+          hills.setAttribute('fill', '#0284c7');
+          hills2.setAttribute('fill', '#075985');
+          sun.setAttribute('opacity', '0.25');
+        } else if (state.scene === 'sky') {
+          hills.setAttribute('fill', '#ffffff');
+          hills2.setAttribute('fill', '#fce7f3');
+          sun.setAttribute('opacity', '0.95');
+        } else {
+          hills.setAttribute('fill', '#22c55e');
+          hills2.setAttribute('fill', '#16a34a');
+          sun.setAttribute('opacity', '0.95');
+        }
+        playPopSfx();
+      });
+    });
+
+    let timerClickTimeout = null;
+    document.getElementById('btn-tv-timer').addEventListener('click', () => {
+      if (timerClickTimeout) {
+        clearTimeout(timerClickTimeout);
+        timerClickTimeout = null;
+        resetWorkshopTimer();
+      } else {
+        timerClickTimeout = setTimeout(() => {
+          timerClickTimeout = null;
+          toggleWorkshopTimer();
+        }, 260);
+      }
+    });
+
+    document.getElementById('btn-tv-refresh').addEventListener('click', () => {
+      fetchTvCloudOnce(false);
+      showToast('🔄 已立即刷新大電視作品');
+      playPopSfx();
+    });
+
+    document.getElementById('btn-tv-fullscreen').addEventListener('click', () => {
+      try {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {
+            showToast('ℹ️ 如於嵌入框內，請點擊右上角展開全螢幕');
+          });
+        } else {
+          document.exitFullscreen().catch(() => {});
+        }
+      } catch {
+        showToast('ℹ️ 瀏覽器不支援自動全螢幕');
+      }
+    });
+
+    // Spotlight controls
+    document.getElementById('btn-spotlight-cheer').addEventListener('click', () => {
+      playCheerSfx();
+      spawnParticles(window.innerWidth / 2, window.innerHeight * 0.45, ['👏', '🎉', '⭐', '💖', '✨'], 18);
+    });
+    document.getElementById('btn-spotlight-close').addEventListener('click', closeSpotlight);
+
+    // Settings / Admin modal
+    function openSettings() {
+      document.getElementById('select-room').value = state.roomId;
+      const savedCfg = safeStorage.get(STORAGE_KEY_CFG, '');
+      document.getElementById('input-firebase-json').value = savedCfg || JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
+      document.getElementById('modal-settings').classList.remove('hidden');
+    }
+    document.getElementById('btn-open-settings-home').addEventListener('click', openSettings);
+    document.getElementById('btn-tv-admin').addEventListener('click', openSettings);
+    document.getElementById('btn-close-settings').addEventListener('click', () => {
+      document.getElementById('modal-settings').classList.add('hidden');
+    });
+
+    document.getElementById('select-room').addEventListener('change', (e) => {
+      const val = e.target.value;
+      state.roomId = ROOM_LIST.includes(val) ? val : 'K3A';
+      safeStorage.set(STORAGE_KEY_ROOM, state.roomId);
+      updateStatusUI();
+      if (state.view === 'tv') startTvSync();
+      showToast(`✅ 已切換至房間：${state.roomId}`);
+    });
+
+    document.getElementById('btn-gen-demo').addEventListener('click', async () => {
+      await generateDemoAnimals();
+      document.getElementById('modal-settings').classList.add('hidden');
+      if (state.view !== 'tv') switchView('tv');
+    });
+
+    document.getElementById('btn-clear-stage-ask').addEventListener('click', () => {
+      openConfirm('🧹 清空大電視舞台？', `將會清空「${state.roomId}」所有動物（包括雲端同步紀錄），確定嗎？`, async () => {
+        await clearAllAnimalsInRoom();
+        closeConfirm();
+        document.getElementById('modal-settings').classList.add('hidden');
+        showToast('🧹 大電視舞台已清空！');
+      });
+    });
+
+    document.getElementById('btn-save-firebase').addEventListener('click', async () => {
+      const txt = document.getElementById('input-firebase-json').value.trim();
+      safeStorage.set(STORAGE_KEY_CFG, txt);
+      await initFirebaseFromSavedConfig(true);
+    });
+
+    document.getElementById('btn-test-cloud').addEventListener('click', runCloudSelfTest);
+
+    document.getElementById('btn-copy-rules').addEventListener('click', () => {
+      const text = document.getElementById('firestore-rules-code').textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('📋 已複製 Firestore 安全規則')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('📋 已複製 Firestore 安全規則');
+      } catch {
+        showToast('請手動選取規則文字複製');
+      }
+      ta.remove();
+    }
+
+    // Confirm Modal Buttons
+    document.getElementById('btn-confirm-cancel').addEventListener('click', closeConfirm);
+    document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+      if (typeof state.pendingConfirm === 'function') state.pendingConfirm();
+    });
+
+    // Keyboard shortcuts (TV emergency takeover + accessibility)
+    window.addEventListener('keydown', (e) => {
+      if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+      if (e.key === 'Escape') {
+        closeSpotlight();
+        closeConfirm();
+        document.getElementById('modal-settings').classList.add('hidden');
+        document.getElementById('modal-kid-picker').classList.add('hidden');
+        document.getElementById('overlay-magic').classList.add('hidden');
+      } else if (state.view === 'tv' && e.code === 'Space') {
+        e.preventDefault();
+        toggleWorkshopTimer();
+      } else if (state.view === 'tv' && (e.key === 'b' || e.key === 'B')) {
+        toggleBgm();
+      } else if (state.view === 'tv' && (e.key === 'm' || e.key === 'M')) {
+        toggleSound();
+      } else if (state.view === 'tv' && (e.key === 'r' || e.key === 'R')) {
+        fetchTvCloudOnce(false);
+        showToast('🔄 已立即刷新大電視');
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (state.view === 'draw') resizeDrawCanvas(true);
+    });
+
+    /* ==================== 13. BOOTSTRAP ==================== */
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const urlRoom = (params.get('room') || '').toUpperCase();
+      if (ROOM_LIST.includes(urlRoom)) {
+        state.roomId = urlRoom;
+        safeStorage.set(STORAGE_KEY_ROOM, urlRoom);
+      }
+      const urlMode = (params.get('mode') || '').toLowerCase();
+      if (urlMode === 'tv' || urlMode === 'draw') {
+        setTimeout(() => switchView(urlMode), 80);
+      }
+    } catch { /* ignore */ }
+    initBroadcastChannel();
+    buildKidPicker();
+    renderTimer();
+    updateStatusUI();
+    initFirebaseFromSavedConfig(false);
+  </script>
+</body>
+</html>
