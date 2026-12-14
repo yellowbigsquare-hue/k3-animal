@@ -711,7 +711,8 @@
       border: 4px solid #ffd166;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
+      overflow-y: auto;
     }
 
     .camera-header {
@@ -732,7 +733,7 @@
       position: relative;
       width: 100%;
       aspect-ratio: 4 / 3;
-      max-height: 58vh;
+      max-height: 48vh;
       border-radius: 22px;
       overflow: hidden;
       background: linear-gradient(135deg, #bae6fd 0%, #fbcfe8 55%, #fef08a 100%);
@@ -751,6 +752,172 @@
 
     #cam-video.mirrored {
       transform: scaleX(-1);
+    }
+
+    #cam-3d-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 6;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    #cam-3d-canvas:active {
+      cursor: grabbing;
+    }
+
+    .cam-ar-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.14s ease;
+    }
+
+    .cam-ar-btn:active {
+      transform: scale(0.94);
+    }
+
+    .cam-ar-btn.usdz {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.32);
+    }
+
+    .cam-ar-btn.spin {
+      background: #fef3c7;
+      color: #92400e;
+      border: 2px solid #fcd34d;
+    }
+
+    .cam-ar-btn.mode3d {
+      background: #dcfce7;
+      color: #166534;
+      border: 2px solid #86efac;
+    }
+
+    .cam-speech-bubble {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 88%;
+      background: rgba(255, 255, 255, 0.96);
+      color: #2d2640;
+      border: 3px solid #a78bfa;
+      border-radius: 20px;
+      padding: 9px 16px;
+      font-size: clamp(14px, 2.2vw, 18px);
+      font-weight: 900;
+      line-height: 1.35;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(45, 38, 64, 0.22);
+      z-index: 12;
+      pointer-events: none;
+      animation: bubblePop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes bubblePop {
+      0% { opacity: 0; transform: translateX(-50%) scale(0.75); }
+      100% { opacity: 1; transform: translateX(-50%) scale(1); }
+    }
+
+    #cam-animal-drag.talking #cam-animal-motion {
+      animation: animalTalkBounce 0.32s ease-in-out infinite !important;
+    }
+
+    @keyframes animalTalkBounce {
+      0%, 100% { transform: scale(1, 1) rotate(0deg); }
+      35% { transform: scale(1.08, 0.94) rotate(-4deg); }
+      70% { transform: scale(0.96, 1.07) rotate(4deg); }
+    }
+
+    .cam-lang-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .cam-lang-btn {
+      border: 2px solid #e2e8f0;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      background: #f8fafc;
+      color: #475569;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cam-lang-btn.active {
+      background: #ede9fe;
+      border-color: #8b5cf6;
+      color: #5b21b6;
+      box-shadow: 0 2px 8px rgba(139, 92, 246, 0.22);
+    }
+
+    .cam-talk-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cam-mic-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 15px;
+      font-weight: 900;
+      color: #ffffff;
+      background: linear-gradient(135deg, #8b5cf6, #ec4899);
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.35);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.15s ease;
+    }
+
+    .cam-mic-btn:active {
+      transform: scale(0.95);
+    }
+
+    .cam-mic-btn.listening {
+      background: linear-gradient(135deg, #ef4444, #f97316);
+      animation: micPulse 0.9s ease-in-out infinite;
+    }
+
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55); }
+      50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+    }
+
+    .cam-quick-chip {
+      border: 2px solid #e2e8f0;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 14px;
+      font-weight: 800;
+      background: #f8fafc;
+      color: #334155;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+
+    .cam-quick-chip:active {
+      transform: scale(0.94);
+      background: #fef3c7;
     }
 
     .cam-fallback-banner {
@@ -1260,6 +1427,14 @@
       transform: translateX(-50%) translateY(0);
     }
   </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body>
   <!-- ================= 1. HOME VIEW ================= -->
@@ -1292,7 +1467,6 @@
           <span class="status-dot local" id="home-status-dot"></span>
           <span id="home-status-text">本機即時同步（房間：K3A）</span>
         </span>
-        <button id="btn-open-settings-home" class="pill-btn" type="button">⚙️ 老師連線設定</button>
       </div>
     </div>
   </section>
@@ -1398,20 +1572,28 @@
   <!-- ================= 3B. IPAD CAMERA AR PHOTO BOOTH ================= -->
   <div id="overlay-camera" class="hidden" role="dialog" aria-modal="true" aria-label="與小動物鏡頭合照">
     <div class="camera-card">
-      <div class="camera-header">
-        <h2>📸 同小動物合照！</h2>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <button id="btn-cam-native" class="icon-pill" type="button" style="background:#e0f2fe;color:#0369a1;">📷 拍人像背景</button>
-          <button id="btn-cam-flip" class="icon-pill" type="button">🔄 轉鏡頭</button>
+      <div class="camera-header" style="flex-wrap:wrap;">
+        <h2>🥽 3D AR 互動合照！</h2>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <button id="btn-cam-3d-toggle" class="cam-ar-btn mode3d" type="button">🧊 3D 模式：開</button>
+          <button id="btn-cam-spin" class="cam-ar-btn spin" type="button">🌀 轉一圈</button>
+          <button id="btn-cam-usdz" class="cam-ar-btn usdz" type="button">🥽 擺上枱面 AR</button>
+          <button id="btn-cam-native" class="icon-pill" type="button" style="background:#e0f2fe;color:#0369a1;padding:6px 10px;font-size:13px;">📷 拍背景</button>
+          <button id="btn-cam-flip" class="icon-pill" type="button" style="padding:6px 10px;font-size:13px;">🔄 轉鏡頭</button>
           <button id="btn-cam-close" class="tv-icon-btn" type="button" aria-label="關閉相機">✕</button>
         </div>
       </div>
+      <a id="ar-quicklook-link" rel="ar" href="" download="magic_animal.usdz" class="hidden" aria-hidden="true">
+        <img id="ar-quicklook-thumb" alt="AR" />
+      </a>
 
       <input id="input-cam-native" type="file" accept="image/*" capture="user" class="hidden" />
 
       <div class="camera-viewport" id="cam-viewport">
         <video id="cam-video" class="mirrored" autoplay playsinline muted></video>
         <img id="cam-bg-photo" class="hidden" alt="自拍背景" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;" />
+        <canvas id="cam-3d-canvas" class="hidden" aria-label="3D 立體小動物畫布"></canvas>
+        <div id="cam-speech-bubble" class="cam-speech-bubble hidden" role="status" aria-live="polite"></div>
         <div id="cam-fallback-banner" class="cam-fallback-banner hidden" style="pointer-events:auto;padding:10px 14px;text-align:center;">
           <div style="margin-bottom:6px;">🔒 Google Sites 嵌入頁限制即時鏡頭</div>
           <button id="btn-cam-banner-pick" type="button" style="border:none;border-radius:999px;padding:7px 14px;background:#fde047;color:#422006;font-weight:900;font-size:13px;cursor:pointer;">📷 撳呢度開 iPad 相機自拍合照</button>
@@ -1431,7 +1613,21 @@
         </div>
       </div>
 
-      <div class="camera-hint" id="cam-hint">👆 用手指拖拉小動物放喺膊頭或手心，再撳「影相！」</div>
+      <div class="cam-lang-bar" id="cam-lang-bar" role="group" aria-label="選擇對話語言">
+        <button class="cam-lang-btn active" type="button" data-lang="zh-HK">廣東話</button>
+        <button class="cam-lang-btn" type="button" data-lang="zh-CN">普通話</button>
+        <button class="cam-lang-btn" type="button" data-lang="en-US">English</button>
+      </div>
+
+      <div class="cam-talk-bar" id="cam-talk-bar">
+        <button id="btn-cam-mic" class="cam-mic-btn" type="button">🎤 同佢講嘢</button>
+        <button class="cam-quick-chip" type="button" data-intent="greet">👋 你好</button>
+        <button class="cam-quick-chip" type="button" data-intent="feed">🍎 餵佢</button>
+        <button class="cam-quick-chip" type="button" data-intent="dance">💃 跳舞</button>
+        <button class="cam-quick-chip" type="button" data-intent="praise">💖 讚佢</button>
+      </div>
+
+      <div class="camera-hint" id="cam-hint">👆 拖拉小動物擺位，或撳「🎤 同佢講嘢」同佢傾偈，再撳「影相！」</div>
 
       <div class="camera-controls" id="cam-live-controls">
         <button id="btn-cam-smaller" class="icon-pill" type="button" aria-label="縮小動物">➖ 縮細</button>
@@ -1692,6 +1888,19 @@ service cloud.firestore {
       camPosY: 0.56,
       camReady: false,
       camBgImg: null,
+      camRecognition: null,
+      camListening: false,
+      camBubbleTimer: null,
+      camLang: 'zh-HK',
+      cam3dEnabled: true,
+      cam3dReady: false,
+      camTalking: false,
+      camSpinBoost: 0,
+      camGyroX: 0,
+      camGyroY: 0,
+      threeMod: null,
+      usdzExporterMod: null,
+      usdzBlobUrl: null,
       camPhotoUrl: null,
 
       // Confirm modal callback
@@ -2806,6 +3015,694 @@ service cloud.firestore {
       }
     }
 
+    /* ==================== 8C. AR ANIMAL TRILINGUAL VOICE CHAT (zh-HK / zh-CN / en-US) ==================== */
+    const CAM_LANG_PACK = {
+      'zh-HK': {
+        micIdle: '🎤 同佢講嘢',
+        micListening: '🎙️ 聽緊你講...',
+        listeningBubble: '👂 小動物豎起耳仔聽緊你講廣東話...',
+        greetOpen: '哈囉！我跳咗出嚟同你影相喇！撳「同佢講嘢」同我傾偈啦！✨',
+        langSwitch: '哈囉！我而家識講廣東話喇！快啲同我傾偈啦！✨',
+        noSpeech: '我未聽到聲呀～試下再撳「同佢講嘢」大聲講「你好」！🎤',
+        unclear: '咦？我聽唔太清楚，再講大聲少少或者撳隔離快速掣啦！👂',
+        chips: { greet: '👋 你好', feed: '🍎 餵佢', dance: '💃 跳舞', praise: '💖 讚佢' },
+        names: { cat: '小貓咪', dog: '小狗狗', fish: '小魚仔', butterfly: '小蝴蝶', bird: '小鳥兒', dino: '小恐龍', rabbit: '小兔仔', elephant: '小大象', free: '魔法小動物' }
+      },
+      'zh-CN': {
+        micIdle: '🎤 跟它说话',
+        micListening: '🎙️ 正在听你说...',
+        listeningBubble: '👂 小动物竖起耳朵听你说普通话...',
+        greetOpen: '哈喽！我跳出来跟你合照啦！点「跟它说话」和我聊天吧！✨',
+        langSwitch: '哈喽！我现在会说普通话啦！快来跟我聊天吧！✨',
+        noSpeech: '我没听到声音呀～再点一次「跟它说话」大声说「你好」吧！🎤',
+        unclear: '咦？没太听清，再大声一点或点旁边快捷按钮吧！👂',
+        chips: { greet: '👋 你好', feed: '🍎 喂它', dance: '💃 跳舞', praise: '💖 夸它' },
+        names: { cat: '小猫咪', dog: '小狗狗', fish: '小鱼儿', butterfly: '小蝴蝶', bird: '小鸟儿', dino: '小恐龙', rabbit: '小兔子', elephant: '小大象', free: '魔法小动物' }
+      },
+      'en-US': {
+        micIdle: '🎤 Talk to Me',
+        micListening: '🎙️ Listening...',
+        listeningBubble: '👂 Your animal is listening in English...',
+        greetOpen: 'Hello! I jumped out to take a photo with you! Tap Talk to Me! ✨',
+        langSwitch: 'Hello! I can speak English now! Let us chat and play! ✨',
+        noSpeech: 'I did not hear you! Tap Talk to Me and say Hello! 🎤',
+        unclear: 'Oops, I missed that! Say it again or tap a quick button! 👂',
+        chips: { greet: '👋 Hello', feed: '🍎 Feed', dance: '💃 Dance', praise: '💖 Cute!' },
+        names: { cat: 'little cat', dog: 'puppy', fish: 'little fish', butterfly: 'butterfly', bird: 'little bird', dino: 'dinosaur', rabbit: 'bunny', elephant: 'elephant', free: 'magic animal' }
+      }
+    };
+
+    function updateCamLangUI() {
+      const pack = CAM_LANG_PACK[state.camLang] || CAM_LANG_PACK['zh-HK'];
+      document.querySelectorAll('.cam-lang-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.lang === state.camLang);
+      });
+      const micBtn = document.getElementById('btn-cam-mic');
+      if (micBtn && !state.camListening) {
+        micBtn.textContent = pack.micIdle;
+      }
+      document.querySelectorAll('.cam-quick-chip').forEach((chip) => {
+        const intent = chip.dataset.intent;
+        if (intent && pack.chips[intent]) chip.textContent = pack.chips[intent];
+      });
+    }
+
+    function stopCamVoiceChat() {
+      state.camListening = false;
+      const pack = CAM_LANG_PACK[state.camLang] || CAM_LANG_PACK['zh-HK'];
+      const micBtn = document.getElementById('btn-cam-mic');
+      if (micBtn) {
+        micBtn.classList.remove('listening');
+        micBtn.textContent = pack.micIdle;
+      }
+      if (state.camRecognition) {
+        try { state.camRecognition.abort(); } catch { /* ignore */ }
+        state.camRecognition = null;
+      }
+      if (state.camBubbleTimer) {
+        clearTimeout(state.camBubbleTimer);
+        state.camBubbleTimer = null;
+      }
+      state.camTalking = false;
+      const dragEl = document.getElementById('cam-animal-drag');
+      if (dragEl) dragEl.classList.remove('talking');
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch { /* ignore */ }
+      }
+    }
+
+    function animalSayInCamera(text, particles = ['✨', '💬', '💖']) {
+      const bubble = document.getElementById('cam-speech-bubble');
+      const dragEl = document.getElementById('cam-animal-drag');
+      if (!bubble) return;
+
+      bubble.textContent = text;
+      bubble.classList.remove('hidden');
+      bubble.style.animation = 'none';
+      void bubble.offsetWidth;
+      bubble.style.animation = '';
+
+      state.camTalking = true;
+      if (dragEl) dragEl.classList.add('talking');
+      if (state.camBubbleTimer) clearTimeout(state.camBubbleTimer);
+
+      let spoke = false;
+      if (state.soundOn && 'speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const clean = text.replace(/[✨💖🎉🍎🌟👋📸🎵💃🐾🎈👂🎤🌈😊💕⭐😋🍓]/g, '');
+          const u = new SpeechSynthesisUtterance(clean);
+          u.lang = state.camLang;
+          u.rate = state.camLang === 'en-US' ? 1.02 : 1.06;
+          u.pitch = 1.46;
+          u.onend = () => { state.camTalking = false; if (dragEl) dragEl.classList.remove('talking'); };
+          u.onerror = () => { state.camTalking = false; if (dragEl) dragEl.classList.remove('talking'); };
+          window.speechSynthesis.speak(u);
+          spoke = true;
+        } catch { /* ignore */ }
+      }
+
+      if (!spoke) {
+        playPopSfx();
+        setTimeout(() => { state.camTalking = false; if (dragEl) dragEl.classList.remove('talking'); }, 1500);
+      }
+
+      const vp = document.getElementById('cam-viewport');
+      if (vp) {
+        const rect = vp.getBoundingClientRect();
+        spawnParticles(rect.left + rect.width * state.camPosX, rect.top + rect.height * state.camPosY, particles, 8);
+      }
+
+      state.camBubbleTimer = setTimeout(() => {
+        bubble.classList.add('hidden');
+        state.camTalking = false;
+        if (dragEl) dragEl.classList.remove('talking');
+      }, 5500);
+    }
+
+    function detectIntent(userText, explicitIntent = '') {
+      if (explicitIntent) return explicitIntent;
+      const t = (userText || '').trim().toLowerCase();
+      if (!t) return 'tickle';
+      if (/你好|哈囉|哈喽|早晨|早安|午安|hi|hello|hey/.test(t)) return 'greet';
+      if (/叫咩|咩名|邊個|名字|是谁|叫什么|name|who are you/.test(t)) return 'name';
+      if (/食|吃|餓|饿|蘋果|苹果|魚|鱼|蘿蔔|萝卜|糖|蛋糕|餵|喂|yummy|eat|food|hungry|apple|feed/.test(t)) return 'feed';
+      if (/跳|飛|飞|游|舞|轉|转|表演|動|动|dance|jump|fly|swim|spin|move/.test(t)) return 'dance';
+      if (/靚|可爱|可愛|叻|好睇|好看|鍾意|喜欢|愛|爱|乖|正|勁|棒|cute|pretty|love|good|nice|cool|awesome/.test(t)) return 'praise';
+      if (/影相|拍照|合照|笑|cheese|一二三|123|photo|picture|smile/.test(t)) return 'photo';
+      if (/拜拜|再見|再见|bye|goodbye|88/.test(t)) return 'bye';
+      return 'other';
+    }
+
+    function generateAnimalReply(userText, explicitIntent = '') {
+      const lang = state.camLang || 'zh-HK';
+      const pack = CAM_LANG_PACK[lang] || CAM_LANG_PACK['zh-HK'];
+      const myName = pack.names[state.template] || pack.names.free;
+      const kidNum = state.kidIndex + 1;
+      const intent = detectIntent(userText, explicitIntent);
+
+      if (intent === 'dance') {
+        const motions = ['hop', 'dance', 'fly', 'swim'];
+        const nextM = motions[(motions.indexOf(state.motion) + 1) % motions.length];
+        state.motion = nextM;
+        document.getElementById('cam-animal-motion').className = `magic-creature-wrap motion-${nextM}`;
+      }
+
+      const replies = {
+        'zh-HK': {
+          greet: { text: `哈囉！你好呀！我係你畫嘅${myName}，好開心見到你！✨`, particles: ['👋', '✨', '🌟'] },
+          name: { text: `我係${KID_EMOJIS[state.kidIndex]} ${kidNum}號嘅專屬${myName}！你可以幫我改個靚名呀！🌟`, particles: ['🌟', '💖', '✨'] },
+          feed: { text: `嘩！好好味呀！多謝你餵我食嘢，我而家充滿力量喇！🍎✨`, particles: ['🍎', '🍓', '✨'] },
+          dance: { text: `好呀！睇我轉個新動作跳舞俾你睇！耶！💃🎉`, particles: ['💃', '🎵', '🎉', '⭐'] },
+          praise: { text: `多謝你讚我呀！我都好鍾意你，你畫畫真係超級叻！💖`, particles: ['💖', '💕', '🌟'] },
+          photo: { text: `好呀！一、二、三，笑笑口！快啲撳下面「影相！」掣啦！📸`, particles: ['📸', '✨', '😊'] },
+          bye: { text: `拜拜！記得送我上大電視，一陣再同你玩呀！👋`, particles: ['👋', '🌈', '✨'] },
+          tickle: { text: `嘻嘻！痕呀！快啲同我講嘢或者影相啦！✨`, particles: ['✨', '🎈', '💖'] },
+          other: { text: `嘩！你講「${userText}」呀？真係好得意呀！我好鍾意同你傾偈！🎈`, particles: ['✨', '🎈', '💖'] }
+        },
+        'zh-CN': {
+          greet: { text: `哈喽！你好呀！我是你画的${myName}，好开心见到你！✨`, particles: ['👋', '✨', '🌟'] },
+          name: { text: `我是${KID_EMOJIS[state.kidIndex]} ${kidNum}号的专属${myName}！你可以给我取个好听的名字哦！🌟`, particles: ['🌟', '💖', '✨'] },
+          feed: { text: `哇！好好吃呀！谢谢你喂我，我现在充满力量啦！🍎✨`, particles: ['🍎', '🍓', '✨'] },
+          dance: { text: `好呀！看我换个新动作跳舞给你看！耶！💃🎉`, particles: ['💃', '🎵', '🎉', '⭐'] },
+          praise: { text: `谢谢你夸我呀！我也好喜欢你，你画画真的超级棒！💖`, particles: ['💖', '💕', '🌟'] },
+          photo: { text: `好呀！一、二、三，笑一笑！快点按下面「影相！」按钮吧！📸`, particles: ['📸', '✨', '😊'] },
+          bye: { text: `拜拜！记得送我上大电视，待会儿再一起玩呀！👋`, particles: ['👋', '🌈', '✨'] },
+          tickle: { text: `嘻嘻！好痒呀！快来跟我说话或者合照吧！✨`, particles: ['✨', '🎈', '💖'] },
+          other: { text: `哇！你说「${userText}」呀？真有趣！我最喜欢跟你聊天啦！🎈`, particles: ['✨', '🎈', '💖'] }
+        },
+        'en-US': {
+          greet: { text: `Hello! Nice to meet you! I am your magic ${myName}! ✨`, particles: ['👋', '✨', '🌟'] },
+          name: { text: `I am Kid ${kidNum}'s special ${myName}! You can give me a cool name! 🌟`, particles: ['🌟', '💖', '✨'] },
+          feed: { text: `Yummy! Thank you for feeding me! Now I have super energy! 🍎✨`, particles: ['🍎', '🍓', '✨'] },
+          dance: { text: `Yay! Watch my brand new dance move! Woo hoo! 💃🎉`, particles: ['💃', '🎵', '🎉', '⭐'] },
+          praise: { text: `Thank you! You are an amazing artist! I love you! 💖`, particles: ['💖', '💕', '🌟'] },
+          photo: { text: `Ready! One, two, three, say cheese! Tap the shutter button! 📸`, particles: ['📸', '✨', '😊'] },
+          bye: { text: `Bye bye! Send me to the big TV and let us play again soon! 👋`, particles: ['👋', '🌈', '✨'] },
+          tickle: { text: `Hehe! That tickles! Talk to me or take a photo with me! ✨`, particles: ['✨', '🎈', '💖'] },
+          other: { text: `Wow, you said "${userText}"! That sounds so fun! Let us play! 🎈`, particles: ['✨', '🎈', '💖'] }
+        }
+      };
+
+      const bucket = replies[lang] || replies['zh-HK'];
+      return bucket[intent] || bucket.other;
+    }
+
+    function handleAnimalConversation(text, explicitIntent = '') {
+      const reply = generateAnimalReply(text, explicitIntent);
+      animalSayInCamera(reply.text, reply.particles);
+    }
+
+    function toggleCamVoiceMic() {
+      ensureAudio();
+      if (state.camListening) {
+        stopCamVoiceChat();
+        return;
+      }
+
+      const pack = CAM_LANG_PACK[state.camLang] || CAM_LANG_PACK['zh-HK'];
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('ℹ️ 此瀏覽器未支援語音辨識，可直接撳隔離嘅快速對話掣！');
+        handleAnimalConversation('', 'tickle');
+        return;
+      }
+
+      stopCamVoiceChat();
+      try {
+        const rec = new SpeechRec();
+        rec.lang = state.camLang;
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        rec.continuous = false;
+
+        const micBtn = document.getElementById('btn-cam-mic');
+        state.camRecognition = rec;
+        state.camListening = true;
+        micBtn.classList.add('listening');
+        micBtn.textContent = pack.micListening;
+
+        const bubble = document.getElementById('cam-speech-bubble');
+        bubble.textContent = pack.listeningBubble;
+        bubble.classList.remove('hidden');
+
+        rec.onresult = (event) => {
+          const transcript = event.results && event.results[0] && event.results[0][0]
+            ? event.results[0][0].transcript
+            : '';
+          state.camListening = false;
+          micBtn.classList.remove('listening');
+          micBtn.textContent = pack.micIdle;
+          if (transcript) {
+            handleAnimalConversation(transcript);
+          } else {
+            animalSayInCamera(pack.unclear, ['👂', '✨']);
+          }
+        };
+
+        rec.onerror = (ev) => {
+          state.camListening = false;
+          micBtn.classList.remove('listening');
+          micBtn.textContent = pack.micIdle;
+          if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed') {
+            showToast('ℹ️ 未開啟咪高峰權限，可直接撳快速對話掣同佢傾偈！');
+            bubble.classList.add('hidden');
+          } else if (ev.error === 'no-speech') {
+            animalSayInCamera(pack.noSpeech, ['🎤', '✨']);
+          } else {
+            bubble.classList.add('hidden');
+          }
+        };
+
+        rec.onend = () => {
+          state.camListening = false;
+          micBtn.classList.remove('listening');
+          micBtn.textContent = pack.micIdle;
+        };
+
+        rec.start();
+      } catch {
+        stopCamVoiceChat();
+        showToast('ℹ️ 無法開啟咪高峰，請用隔離快速對話掣！');
+      }
+    }
+
+    /* ==================== 8D. THREE.JS 3D AR FIGURINE + APPLE USDZ QUICK LOOK ==================== */
+    const ar3d = {
+      renderer: null,
+      scene: null,
+      camera: null,
+      rootGroup: null,
+      animalGroup: null,
+      sparkles: [],
+      eyeMeshes: [],
+      rafId: null,
+      lastTs: 0,
+      baseRotY: 0,
+      userRotY: 0,
+      blinkTimer: 0,
+      loadedTexture: null
+    };
+
+    async function ensureThreeLoaded() {
+      if (state.threeMod) return state.threeMod;
+      try {
+        state.threeMod = await import('three');
+        return state.threeMod;
+      } catch {
+        return null;
+      }
+    }
+
+    function dispose3DScene() {
+      if (ar3d.rafId) {
+        cancelAnimationFrame(ar3d.rafId);
+        ar3d.rafId = null;
+      }
+      if (ar3d.scene) {
+        ar3d.scene.traverse((obj) => {
+          if (obj.geometry) obj.geometry.dispose();
+          if (obj.material) {
+            if (Array.isArray(obj.material)) obj.material.forEach((m) => m.dispose());
+            else obj.material.dispose();
+          }
+        });
+      }
+      if (ar3d.loadedTexture) {
+        ar3d.loadedTexture.dispose();
+        ar3d.loadedTexture = null;
+      }
+      if (ar3d.renderer) {
+        ar3d.renderer.dispose();
+        ar3d.renderer = null;
+      }
+      ar3d.scene = null;
+      ar3d.camera = null;
+      ar3d.rootGroup = null;
+      ar3d.animalGroup = null;
+      ar3d.sparkles = [];
+      ar3d.eyeMeshes = [];
+      state.cam3dReady = false;
+    }
+
+    function loadImageAsync(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = src;
+      });
+    }
+
+    function makeSquareCanvasFromImage(img, size = 512) {
+      const c = document.createElement('canvas');
+      c.width = size;
+      c.height = size;
+      const ctx = c.getContext('2d');
+      const scale = Math.min((size * 0.92) / Math.max(1, img.naturalWidth), (size * 0.92) / Math.max(1, img.naturalHeight));
+      const dw = img.naturalWidth * scale;
+      const dh = img.naturalHeight * scale;
+      ctx.drawImage(img, (size - dw) / 2, (size - dh) / 2, dw, dh);
+      return c;
+    }
+
+    function update3DVisibility() {
+      const c3d = document.getElementById('cam-3d-canvas');
+      const drag2d = document.getElementById('cam-animal-drag');
+      const toggleBtn = document.getElementById('btn-cam-3d-toggle');
+      const spinBtn = document.getElementById('btn-cam-spin');
+      const use3d = state.cam3dEnabled && state.cam3dReady;
+
+      if (c3d) c3d.classList.toggle('hidden', !use3d);
+      if (drag2d) drag2d.classList.toggle('hidden', use3d);
+      if (toggleBtn) {
+        toggleBtn.textContent = use3d ? '🧊 3D 模式：開' : '🖼️ 2D 貼圖模式';
+      }
+      if (spinBtn) spinBtn.classList.toggle('hidden', !use3d);
+    }
+
+    async function init3DAnimalInCamera() {
+      dispose3DScene();
+      if (!state.cam3dEnabled || !state.capturedDataUrl) {
+        update3DVisibility();
+        return;
+      }
+
+      const THREE = await ensureThreeLoaded();
+      if (!THREE) {
+        state.cam3dReady = false;
+        update3DVisibility();
+        return;
+      }
+
+      const canvas = document.getElementById('cam-3d-canvas');
+      const viewport = document.getElementById('cam-viewport');
+      if (!canvas || !viewport) return;
+
+      const rect = viewport.getBoundingClientRect();
+      const w = Math.max(300, Math.round(rect.width));
+      const h = Math.max(225, Math.round(rect.height));
+
+      try {
+        const renderer = new THREE.WebGLRenderer({
+          canvas,
+          alpha: true,
+          antialias: true,
+          preserveDrawingBuffer: true
+        });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(w, h, false);
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 50);
+        camera.position.set(0, 0.15, 4.6);
+
+        // Warm playful studio lighting
+        scene.add(new THREE.HemisphereLight(0xffffff, 0xffd6e7, 1.35));
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1.25);
+        dirLight.position.set(2.5, 4.2, 3.8);
+        scene.add(dirLight);
+        const rimLight = new THREE.DirectionalLight(0xa78bfa, 0.7);
+        rimLight.position.set(-3, 1.5, -2.5);
+        scene.add(rimLight);
+
+        const img = await loadImageAsync(state.capturedDataUrl);
+        const sqCanvas = makeSquareCanvasFromImage(img, 512);
+        const tex = new THREE.CanvasTexture(sqCanvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        ar3d.loadedTexture = tex;
+
+        const rootGroup = new THREE.Group();
+        const animalGroup = new THREE.Group();
+
+        // Build puffy 3D multi-layered plush figurine (gives real 3D thickness when rotating 360°)
+        const layers = 7;
+        const depth = 0.22;
+        const planeGeo = new THREE.PlaneGeometry(1.65, 1.65);
+
+        for (let i = 0; i < layers; i++) {
+          const z = -depth / 2 + (depth * i) / (layers - 1);
+          const isOuter = i === 0 || i === layers - 1;
+          const mat = new THREE.MeshStandardMaterial({
+            map: tex,
+            transparent: true,
+            alphaTest: 0.18,
+            side: THREE.DoubleSide,
+            roughness: isOuter ? 0.35 : 0.65,
+            metalness: 0.05,
+            color: isOuter ? 0xffffff : 0xfef3c7
+          });
+          const mesh = new THREE.Mesh(planeGeo, mat);
+          mesh.position.z = z;
+          // Subtle puffy swell in middle layers
+          const swell = 1 + Math.sin((i / (layers - 1)) * Math.PI) * 0.035;
+          mesh.scale.set(swell, swell, 1);
+          animalGroup.add(mesh);
+        }
+
+        // Cute 3D Spherical Googly Eyes protruding from front face
+        ar3d.eyeMeshes = [];
+        if (state.showEyes) {
+          const whiteGeo = new THREE.SphereGeometry(0.115, 20, 20);
+          const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 });
+          const pupilGeo = new THREE.SphereGeometry(0.055, 16, 16);
+          const pupilMat = new THREE.MeshStandardMaterial({ color: 0x1e1b4b, roughness: 0.15 });
+
+          [-0.22, 0.22].forEach((ex) => {
+            const eyePair = new THREE.Group();
+            const eyeball = new THREE.Mesh(whiteGeo, whiteMat);
+            const pupil = new THREE.Mesh(pupilGeo, pupilMat);
+            pupil.position.set(0, 0, 0.085);
+            eyePair.add(eyeball, pupil);
+            eyePair.position.set(ex, 0.24, depth / 2 + 0.06);
+            animalGroup.add(eyePair);
+            ar3d.eyeMeshes.push(eyePair);
+          });
+        }
+
+        // Soft glowing 3D magic ring pedestal below the animal
+        const ringGeo = new THREE.RingGeometry(0.55, 0.72, 36);
+        const ringMat = new THREE.MeshBasicMaterial({
+          color: 0xfde047,
+          transparent: true,
+          opacity: 0.55,
+          side: THREE.DoubleSide
+        });
+        const ring = new THREE.Mesh(ringGeo, ringMat);
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.y = -0.88;
+        rootGroup.add(ring);
+
+        // Orbiting 3D magic star gems
+        ar3d.sparkles = [];
+        const gemGeo = new THREE.OctahedronGeometry(0.075, 0);
+        const gemColors = [0xfde047, 0xf472b6, 0x38bdf8, 0xa78bfa, 0x34d399];
+        for (let i = 0; i < 5; i++) {
+          const gemMat = new THREE.MeshStandardMaterial({
+            color: gemColors[i],
+            emissive: gemColors[i],
+            emissiveIntensity: 0.45,
+            roughness: 0.2
+          });
+          const gem = new THREE.Mesh(gemGeo, gemMat);
+          rootGroup.add(gem);
+          ar3d.sparkles.push({ mesh: gem, angle: (Math.PI * 2 * i) / 5, radius: 1.02 + (i % 2) * 0.15, yOff: (i - 2) * 0.22 });
+        }
+
+        rootGroup.add(animalGroup);
+        scene.add(rootGroup);
+
+        ar3d.renderer = renderer;
+        ar3d.scene = scene;
+        ar3d.camera = camera;
+        ar3d.rootGroup = rootGroup;
+        ar3d.animalGroup = animalGroup;
+        ar3d.lastTs = performance.now();
+        ar3d.userRotY = 0;
+        state.cam3dReady = true;
+        update3DVisibility();
+
+        const animate3D = (now) => {
+          ar3d.rafId = requestAnimationFrame(animate3D);
+          if (!ar3d.renderer || !ar3d.scene || !ar3d.camera || !ar3d.rootGroup) return;
+
+          const dt = Math.min(0.05, (now - ar3d.lastTs) / 1000);
+          ar3d.lastTs = now;
+          const t = now * 0.001;
+
+          // Map normalized screen position (camPosX, camPosY) into 3D frustum coordinates
+          const vFov = (ar3d.camera.fov * Math.PI) / 180;
+          const visH = 2 * Math.tan(vFov / 2) * ar3d.camera.position.z;
+          const visW = visH * ar3d.camera.aspect;
+          const worldX = (state.camPosX - 0.5) * visW;
+          const worldY = (0.5 - state.camPosY) * visH;
+
+          ar3d.rootGroup.position.x = worldX;
+          ar3d.rootGroup.position.y = worldY;
+          const sc = state.camScale * 0.92;
+          ar3d.rootGroup.scale.set(sc, sc, sc);
+
+          // Spin boost decay (for 360° flip button or tap)
+          if (state.camSpinBoost > 0.01) {
+            ar3d.userRotY += state.camSpinBoost * dt;
+            state.camSpinBoost *= Math.pow(0.18, dt);
+          }
+
+          // Motion-specific 3D choreography + gyroscope parallax
+          let bounceY = 0;
+          let tiltZ = 0;
+          let swayY = Math.sin(t * 1.4) * 0.28;
+          if (state.motion === 'hop') {
+            bounceY = Math.abs(Math.sin(t * 4.2)) * 0.28;
+            tiltZ = Math.sin(t * 4.2) * 0.08;
+          } else if (state.motion === 'swim') {
+            bounceY = Math.sin(t * 2.6) * 0.14;
+            swayY = Math.sin(t * 2.8) * 0.45;
+            tiltZ = Math.cos(t * 2.6) * 0.12;
+          } else if (state.motion === 'fly') {
+            bounceY = Math.sin(t * 3.8) * 0.26 + 0.12;
+            tiltZ = Math.sin(t * 3.2) * 0.18;
+          } else if (state.motion === 'dance') {
+            bounceY = Math.abs(Math.sin(t * 5.2)) * 0.2;
+            tiltZ = Math.sin(t * 5.2) * 0.22;
+            swayY = Math.sin(t * 2.6) * 0.55;
+          }
+
+          // Excited talking bounce
+          const talkScale = state.camTalking ? (1 + Math.sin(t * 22) * 0.07) : 1;
+          ar3d.animalGroup.position.y = bounceY;
+          ar3d.animalGroup.rotation.y = ar3d.userRotY + swayY + state.camGyroY * 0.35;
+          ar3d.animalGroup.rotation.x = state.camGyroX * 0.25;
+          ar3d.animalGroup.rotation.z = tiltZ;
+          ar3d.animalGroup.scale.set(talkScale, 2 - talkScale, 1);
+
+          // Periodic 3D eye blink
+          ar3d.blinkTimer += dt;
+          const isBlinking = (ar3d.blinkTimer % 3.6) > 3.46;
+          ar3d.eyeMeshes.forEach((em) => {
+            em.scale.y = isBlinking ? 0.12 : 1;
+          });
+
+          // Orbiting 3D sparkles
+          ar3d.sparkles.forEach((sp, idx) => {
+            const a = sp.angle + t * (1.2 + idx * 0.15);
+            sp.mesh.position.set(Math.cos(a) * sp.radius, sp.yOff + Math.sin(t * 2.5 + idx) * 0.18, Math.sin(a) * sp.radius * 0.75);
+            sp.mesh.rotation.y = t * 2.5;
+            sp.mesh.rotation.x = t * 1.8;
+          });
+
+          ar3d.renderer.render(ar3d.scene, ar3d.camera);
+        };
+
+        ar3d.rafId = requestAnimationFrame(animate3D);
+      } catch {
+        state.cam3dReady = false;
+        update3DVisibility();
+      }
+    }
+
+    async function launchAppleUsdzAR() {
+      if (!state.capturedDataUrl) {
+        showToast('🖍️ 請先畫一隻小動物！');
+        return;
+      }
+      const btn = document.getElementById('btn-cam-usdz');
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = '⏳ 生成 3D AR...';
+
+      try {
+        const THREE = await ensureThreeLoaded();
+        if (!THREE) throw new Error('未能載入 3D 引擎');
+        if (!state.usdzExporterMod) {
+          state.usdzExporterMod = await import('three/addons/exporters/USDZExporter.js');
+        }
+        const { USDZExporter } = state.usdzExporterMod;
+
+        // Build ARKit-ready real-world scale 3D standee (~0.45m tall on classroom desk)
+        const img = await loadImageAsync(state.capturedDataUrl);
+        const sqCanvas = makeSquareCanvasFromImage(img, 512);
+        const tex = new THREE.CanvasTexture(sqCanvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+
+        const exportGroup = new THREE.Group();
+
+        // Cute pastel circular pedestal resting on real desk (y = 0)
+        const baseGeo = new THREE.CylinderGeometry(0.18, 0.21, 0.03, 32);
+        const baseMat = new THREE.MeshStandardMaterial({ color: 0xfde047, roughness: 0.4, metalness: 0.1 });
+        const baseMesh = new THREE.Mesh(baseGeo, baseMat);
+        baseMesh.position.y = 0.015;
+        exportGroup.add(baseMesh);
+
+        // Front & back 3D figurine panels with thickness gap
+        const panelGeo = new THREE.PlaneGeometry(0.42, 0.42);
+        const frontMat = new THREE.MeshStandardMaterial({
+          map: tex,
+          transparent: true,
+          alphaTest: 0.2,
+          roughness: 0.4
+        });
+        const frontMesh = new THREE.Mesh(panelGeo, frontMat);
+        frontMesh.position.set(0, 0.24, 0.018);
+        exportGroup.add(frontMesh);
+
+        const backMesh = new THREE.Mesh(panelGeo, frontMat);
+        backMesh.position.set(0, 0.24, -0.018);
+        backMesh.rotation.y = Math.PI;
+        exportGroup.add(backMesh);
+
+        // 3D Spherical Eyes on front
+        if (state.showEyes) {
+          const eGeo = new THREE.SphereGeometry(0.028, 16, 16);
+          const eMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 });
+          const pGeo = new THREE.SphereGeometry(0.013, 12, 12);
+          const pMat = new THREE.MeshStandardMaterial({ color: 0x1e1b4b, roughness: 0.15 });
+          [-0.055, 0.055].forEach((ex) => {
+            const eb = new THREE.Mesh(eGeo, eMat);
+            eb.position.set(ex, 0.30, 0.032);
+            const pu = new THREE.Mesh(pGeo, pMat);
+            pu.position.set(ex, 0.30, 0.054);
+            exportGroup.add(eb, pu);
+          });
+        }
+
+        const exporter = new USDZExporter();
+        const arraybuffer = await exporter.parse(exportGroup);
+        const blob = new Blob([arraybuffer], { type: 'model/vnd.usdz+zip' });
+
+        if (state.usdzBlobUrl) URL.revokeObjectURL(state.usdzBlobUrl);
+        state.usdzBlobUrl = URL.createObjectURL(blob);
+
+        const link = document.getElementById('ar-quicklook-link');
+        const thumb = document.getElementById('ar-quicklook-thumb');
+        thumb.src = state.capturedDataUrl;
+        link.href = state.usdzBlobUrl;
+        link.click();
+
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if (isIOS) {
+          showToast('🥽 正在開啟 Apple AR！將鏡頭對準枱面就可以擺放你嘅 3D 小動物！');
+        } else {
+          showToast('📦 已下載 3D 模型 (.usdz)！喺 iPad／iPhone Safari 撳即可開啟實景枱面 AR');
+        }
+        tex.dispose();
+      } catch (err) {
+        showToast('⚠️ 生成 3D AR 模型失敗，請確認網絡已連線');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    }
+
+    // Gyroscope parallax for iPad/iPhone 3D depth feel
+    window.addEventListener('deviceorientation', (e) => {
+      if (typeof e.beta === 'number' && typeof e.gamma === 'number') {
+        state.camGyroX = Math.max(-1, Math.min(1, (e.beta - 45) / 45));
+        state.camGyroY = Math.max(-1, Math.min(1, e.gamma / 45));
+      }
+    });
+
     async function openCameraBooth() {
       if (!state.capturedDataUrl) {
         showToast('🖍️ 先畫一隻小動物再合照！');
@@ -2815,9 +3712,11 @@ service cloud.firestore {
       document.getElementById('cam-animal-motion').className = `magic-creature-wrap motion-${state.motion}`;
       document.getElementById('cam-animal-eyes').classList.toggle('hidden', !state.showEyes);
       document.getElementById('cam-result-wrap').classList.add('hidden');
+      document.getElementById('cam-lang-bar').classList.remove('hidden');
+      document.getElementById('cam-talk-bar').classList.remove('hidden');
       document.getElementById('cam-live-controls').classList.remove('hidden');
       document.getElementById('cam-result-controls').classList.add('hidden');
-      document.getElementById('cam-hint').textContent = '👆 用手指拖拉小動物放喺膊頭或手心，再撳「影相！」';
+      document.getElementById('cam-hint').textContent = '👆 拖拉小動物擺位，或撳「🎤 同佢講嘢」同佢傾偈，再撳「影相！」';
 
       state.camScale = 1;
       state.camPosX = 0.72;
@@ -2830,11 +3729,24 @@ service cloud.firestore {
       }
       updateCamAnimalTransform();
 
+      updateCamLangUI();
+      document.getElementById('cam-speech-bubble').classList.add('hidden');
+      document.getElementById('cam-lang-bar').classList.remove('hidden');
+      document.getElementById('cam-talk-bar').classList.remove('hidden');
       document.getElementById('overlay-camera').classList.remove('hidden');
       await startCameraStream();
+      init3DAnimalInCamera();
+      setTimeout(() => {
+        if (!document.getElementById('overlay-camera').classList.contains('hidden')) {
+          const pack = CAM_LANG_PACK[state.camLang] || CAM_LANG_PACK['zh-HK'];
+          animalSayInCamera(pack.greetOpen, ['👋', '✨', '💖']);
+        }
+      }, 650);
     }
 
     function closeCameraBooth() {
+      stopCamVoiceChat();
+      dispose3DScene();
       stopCameraStream();
       document.getElementById('overlay-camera').classList.add('hidden');
     }
@@ -2896,7 +3808,15 @@ service cloud.firestore {
         ctx.fillRect(0, 0, outW, outH);
       }
 
-      // 2. Draw child's animal at exact dragged position & size
+      // 2. Draw 3D WebGL figurine directly if 3D mode is active, otherwise draw 2D sticker + eyes
+      const cam3dCanvas = document.getElementById('cam-3d-canvas');
+      if (state.cam3dEnabled && state.cam3dReady && cam3dCanvas && !cam3dCanvas.classList.contains('hidden')) {
+        if (ar3d.renderer && ar3d.scene && ar3d.camera) {
+          ar3d.renderer.render(ar3d.scene, ar3d.camera);
+        }
+        ctx.drawImage(cam3dCanvas, 0, 0, outW, outH);
+      } else {
+      // 2B. Fallback 2D animal draw
       const ratio = outW / Math.max(1, vRect.width);
       const cx = state.camPosX * outW;
       const cy = state.camPosY * outH;
@@ -2941,6 +3861,8 @@ service cloud.firestore {
         }
       }
 
+      }
+
       // 4. Cute celebratory corner stamp
       const kidLabel = `${KID_EMOJIS[state.kidIndex]} ${state.kidIndex + 1}號`;
       const stampText = `✨ AI 魔法動物畫室 • ${kidLabel}`;
@@ -2966,6 +3888,10 @@ service cloud.firestore {
       state.camPhotoUrl = canvas.toDataURL('image/png');
       document.getElementById('cam-result-img').src = state.camPhotoUrl;
       document.getElementById('cam-result-wrap').classList.remove('hidden');
+      stopCamVoiceChat();
+      document.getElementById('cam-speech-bubble').classList.add('hidden');
+      document.getElementById('cam-lang-bar').classList.add('hidden');
+      document.getElementById('cam-talk-bar').classList.add('hidden');
       document.getElementById('cam-live-controls').classList.add('hidden');
       document.getElementById('cam-result-controls').classList.remove('hidden');
       document.getElementById('cam-hint').textContent = '🎉 合照影好喇！按「儲存相片」或長按圖片儲存至 iPad 相簿';
@@ -3389,6 +4315,79 @@ service cloud.firestore {
       }
     };
     document.getElementById('btn-cam-native').addEventListener('click', triggerNativeCamera);
+    document.getElementById('btn-cam-mic').addEventListener('click', toggleCamVoiceMic);
+    document.getElementById('btn-cam-3d-toggle').addEventListener('click', () => {
+      state.cam3dEnabled = !state.cam3dEnabled;
+      if (state.cam3dEnabled && !state.cam3dReady) {
+        init3DAnimalInCamera();
+      } else {
+        update3DVisibility();
+      }
+      playPopSfx();
+    });
+    document.getElementById('btn-cam-spin').addEventListener('click', () => {
+      ensureAudio();
+      state.camSpinBoost = 11.5;
+      playMagicWandSfx();
+      handleAnimalConversation('', 'dance');
+    });
+    document.getElementById('btn-cam-usdz').addEventListener('click', () => {
+      ensureAudio();
+      launchAppleUsdzAR();
+    });
+
+    // 1-finger drag + tap on 3D canvas to position, tilt, or giggle-spin the 3D figurine
+    (() => {
+      const c3d = document.getElementById('cam-3d-canvas');
+      const vp = document.getElementById('cam-viewport');
+      let dragging3d = false;
+      let startX = 0, startY = 0, initX = 0.5, initY = 0.5, lastX = 0;
+
+      c3d.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        dragging3d = true;
+        c3d.setPointerCapture(e.pointerId);
+        startX = lastX = e.clientX;
+        startY = e.clientY;
+        initX = state.camPosX;
+        initY = state.camPosY;
+      });
+      c3d.addEventListener('pointermove', (e) => {
+        if (!dragging3d) return;
+        e.preventDefault();
+        const rect = vp.getBoundingClientRect();
+        state.camPosX = Math.max(0.12, Math.min(0.88, initX + (e.clientX - startX) / Math.max(1, rect.width)));
+        state.camPosY = Math.max(0.14, Math.min(0.86, initY + (e.clientY - startY) / Math.max(1, rect.height)));
+        ar3d.userRotY += (e.clientX - lastX) * 0.012;
+        lastX = e.clientX;
+      });
+      const end3d = (e) => {
+        if (dragging3d && e && Math.hypot(e.clientX - startX, e.clientY - startY) < 9) {
+          ensureAudio();
+          state.camSpinBoost = 10;
+          handleAnimalConversation('', 'tickle');
+        }
+        dragging3d = false;
+      };
+      c3d.addEventListener('pointerup', end3d);
+      c3d.addEventListener('pointercancel', end3d);
+    })();
+    document.querySelectorAll('.cam-lang-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        ensureAudio();
+        stopCamVoiceChat();
+        state.camLang = btn.dataset.lang || 'zh-HK';
+        updateCamLangUI();
+        const pack = CAM_LANG_PACK[state.camLang] || CAM_LANG_PACK['zh-HK'];
+        animalSayInCamera(pack.langSwitch, ['🗣️', '✨', '🌟']);
+      });
+    });
+    document.querySelectorAll('.cam-quick-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        ensureAudio();
+        handleAnimalConversation('', chip.dataset.intent || 'greet');
+      });
+    });
     document.getElementById('btn-cam-banner-pick').addEventListener('click', triggerNativeCamera);
     document.getElementById('input-cam-native').addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0];
@@ -3541,7 +4540,6 @@ service cloud.firestore {
       document.getElementById('input-firebase-json').value = savedCfg || JSON.stringify(DEFAULT_FIREBASE_CONFIG, null, 2);
       document.getElementById('modal-settings').classList.remove('hidden');
     }
-    document.getElementById('btn-open-settings-home').addEventListener('click', openSettings);
     document.getElementById('btn-tv-admin').addEventListener('click', openSettings);
     document.getElementById('btn-close-settings').addEventListener('click', () => {
       document.getElementById('modal-settings').classList.add('hidden');
