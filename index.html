@@ -2009,15 +2009,56 @@ service cloud.firestore {
       }
     }
 
+    function pickBestVoice(lang) {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null;
+      const target = (lang || 'zh-HK').toLowerCase();
+      // Exact match first, then prefix match (e.g. zh-HK -> zh_HK / yue / zh)
+      let match = voices.find((v) => v.lang && v.lang.toLowerCase().replace('_', '-') === target);
+      if (!match && target === 'zh-hk') {
+        match = voices.find((v) => /hk|yue|cantonese/i.test((v.lang || '') + ' ' + (v.name || '')));
+      }
+      if (!match && target === 'zh-cn') {
+        match = voices.find((v) => /zh[-_]cn|cmn|mandarin|tingting/i.test((v.lang || '') + ' ' + (v.name || '')));
+      }
+      if (!match) {
+        const prefix = target.split('-')[0];
+        match = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith(prefix));
+      }
+      return match || null;
+    }
+
+    function unlockIosSpeech() {
+      ensureAudio();
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.resume();
+      } catch { /* ignore */ }
+    }
+
+    if ('speechSynthesis' in window && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+      window.speechSynthesis.onvoiceschanged = () => {
+        try { window.speechSynthesis.getVoices(); } catch { /* ignore */ }
+      };
+    }
+
     function speakCantonese(text) {
       if (!state.soundOn || !('speechSynthesis' in window)) return;
       try {
-        window.speechSynthesis.cancel();
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+        }
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = 'zh-HK';
-        utter.rate = 1.05;
-        utter.pitch = 1.15;
+        const v = pickBestVoice('zh-HK');
+        if (v) utter.voice = v;
+        utter.volume = 1.0;
+        utter.rate = 1.02;
+        utter.pitch = 1.12;
         window.speechSynthesis.speak(utter);
+        window.speechSynthesis.resume();
       } catch { /* ignore */ }
     }
 
@@ -3109,15 +3150,21 @@ service cloud.firestore {
       let spoke = false;
       if (state.soundOn && 'speechSynthesis' in window) {
         try {
-          window.speechSynthesis.cancel();
-          const clean = text.replace(/[✨💖🎉🍎🌟👋📸🎵💃🐾🎈👂🎤🌈😊💕⭐😋🍓]/g, '');
+          if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+            window.speechSynthesis.cancel();
+          }
+          const clean = text.replace(/[✨💖🎉🍎🌟👋📸🎵💃🐾🎈👂🎤🌈😊💕⭐😋🍓🗣️]/g, '').trim();
           const u = new SpeechSynthesisUtterance(clean);
           u.lang = state.camLang;
-          u.rate = state.camLang === 'en-US' ? 1.02 : 1.06;
-          u.pitch = 1.46;
+          const v = pickBestVoice(state.camLang);
+          if (v) u.voice = v;
+          u.volume = 1.0;
+          u.rate = state.camLang === 'en-US' ? 0.98 : 1.02;
+          u.pitch = 1.14;
           u.onend = () => { state.camTalking = false; if (dragEl) dragEl.classList.remove('talking'); };
           u.onerror = () => { state.camTalking = false; if (dragEl) dragEl.classList.remove('talking'); };
           window.speechSynthesis.speak(u);
+          window.speechSynthesis.resume();
           spoke = true;
         } catch { /* ignore */ }
       }
@@ -3214,7 +3261,7 @@ service cloud.firestore {
     }
 
     function toggleCamVoiceMic() {
-      ensureAudio();
+      unlockIosSpeech();
       if (state.camListening) {
         stopCamVoiceChat();
         return;
@@ -3253,11 +3300,16 @@ service cloud.firestore {
           state.camListening = false;
           micBtn.classList.remove('listening');
           micBtn.textContent = pack.micIdle;
-          if (transcript) {
-            handleAnimalConversation(transcript);
-          } else {
-            animalSayInCamera(pack.unclear, ['👂', '✨']);
-          }
+          try { rec.stop(); } catch { /* ignore */ }
+          // Give iPadOS 320ms to release PlayAndRecord mic route back to iPad speakers
+          setTimeout(() => {
+            unlockIosSpeech();
+            if (transcript) {
+              handleAnimalConversation(transcript);
+            } else {
+              animalSayInCamera(pack.unclear, ['👂', '✨']);
+            }
+          }, 320);
         };
 
         rec.onerror = (ev) => {
@@ -4306,7 +4358,7 @@ service cloud.firestore {
       document.getElementById('overlay-magic').classList.add('hidden');
     });
     document.getElementById('btn-magic-send').addEventListener('click', sendAnimalToBigTV);
-    document.getElementById('btn-magic-camera').addEventListener('click', openCameraBooth);
+    document.getElementById('btn-magic-camera').addEventListener('click', () => { unlockIosSpeech(); openCameraBooth(); });
     const triggerNativeCamera = () => {
       const inp = document.getElementById('input-cam-native');
       if (inp) {
@@ -4374,7 +4426,7 @@ service cloud.firestore {
     })();
     document.querySelectorAll('.cam-lang-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        ensureAudio();
+        unlockIosSpeech();
         stopCamVoiceChat();
         state.camLang = btn.dataset.lang || 'zh-HK';
         updateCamLangUI();
@@ -4384,7 +4436,7 @@ service cloud.firestore {
     });
     document.querySelectorAll('.cam-quick-chip').forEach((chip) => {
       chip.addEventListener('click', () => {
-        ensureAudio();
+        unlockIosSpeech();
         handleAnimalConversation('', chip.dataset.intent || 'greet');
       });
     });
